@@ -16,8 +16,8 @@ class Moo_Manow(Strategy_template):
     STOP_LOSS = 0.01
 
     def __init__(self, handler):
-        # Use the portfolio owner supplied by the organizer's runner.
-        super().__init__(handler.get_owner(), "Moo_Manow", handler, timeframe="1min")
+        # The organizer's validator extracts the team name as a literal.
+        super().__init__("Moo_Manow", "Moo_Manow", handler, timeframe="1min")
         self.last_minute = {}
         self.bought_on = {}
 

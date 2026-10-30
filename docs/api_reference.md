@@ -27,7 +27,8 @@ Each trader is provided with an initial cash balance of 10,000,000 baht upon por
     * When an order buys stocks from the market, if the trader's portfolio doesn't have enough cash balance, the order will be rejected.
     * When an order sells stock from the market, if the portfolio of trade doesn't have enough volume of stock in its portfolio, the order will be rejected.
   * Matching the order with the market streaming situation:
-    * A limit order that doesn't fill right away rests in the order book and is tried again on every later tick of its stock, until it fills, you cancel it, or the trading day ends — see [Create order to limit](#create-order-to-limit) and [Managing resting orders](#managing-resting-orders).
+    * Every order is **IOC (immediate-or-cancel)**: it is matched once, against the market at that moment, for at most the volume the market has there; whatever doesn't fill is cancelled at once. Nothing waits in an order book — see [Create order to limit](#create-order-to-limit).
+    * A limit price must be a multiple of the **tick size** (ช่วงราคา) at that price, which changes on 16 Nov 2026 — see [Tick size](#tick-size).
 - **Automated CI validation**: every push to your team repo is automatically checked (syntax, structure, forbidden imports/calls, team-name match, and a real dry-run against sample tick data) before it is trusted for the daily official run. See [Automated Submission Checks (CI)](#automated-submission-checks-ci).
 
 **Where the "real" result comes from:** the numbers that count are produced by the organizers' daily run against the day's real tick data on their own machine (VPS), from whatever version of your strategy last passed CI. Anything you run on your own computer (this notebook included) is for practice/debugging only.
@@ -164,7 +165,7 @@ This file defines the strategy interface. Your strategy must inherit from Strate
 **Example\_strategy.py: A Sample Strategy**
 The following class is a simple example of a custom strategy that buys and sells selected stocks based on basic rules:
 
-| from strategy.Strategies\_template import Strategy\_templateclass Example\_strategy(Strategy\_template):    def \_\_init\_\_(self, handler):        super().\_\_init\_\_("example", "Example\_strategy", handler, timeframe="1min")        self.buy\_counts \= {s: 0 for s in \["ADVANC", "AOT", "AWC", "BANPU", "BBL"\]}        self.sell\_counts \= {s: 0 for s in \["ADVANC", "AOT", "AWC", "BANPU", "BBL"\]}    def on\_data(self, bar):        symbol \= bar\['ShareCode'\]        price \= bar\['Close'\]        if symbol in self.buy\_counts or symbol in self.sell\_counts:            if not self.handler.check\_port\_has\_stock(symbol, 100):                self.handler.create\_order\_to\_limit(100, price, "Buy", symbol)            else:                stocks \= self.handler.get\_stock\_by\_symbol(symbol)                if stocks:                    buy\_price \= stocks\[0\].get\_buy\_price()                    if price \< buy\_price:                        self.handler.create\_order\_to\_limit(100, price, "Sell", symbol) |
+| from strategy.Strategies\_template import Strategy\_templateclass Example\_strategy(Strategy\_template):    def \_\_init\_\_(self, handler):        super().\_\_init\_\_("example", "Example\_strategy", handler, timeframe="1min")        self.buy\_counts \= {s: 0 for s in \["ADVANC", "AOT", "AWC", "BANPU", "BBL"\]}        self.sell\_counts \= {s: 0 for s in \["ADVANC", "AOT", "AWC", "BANPU", "BBL"\]}    def on\_data(self, bar):        symbol \= bar\['ShareCode'\]        price \= bar\['Close'\]        if symbol in self.buy\_counts or symbol in self.sell\_counts:            if not self.handler.check\_port\_has\_stock(symbol, 100):                self.handler.create\_order\_at\_market(100, "Buy", symbol)            else:                stocks \= self.handler.get\_stock\_by\_symbol(symbol)                if stocks:                    buy\_price \= stocks\[0\].get\_buy\_price()                    if price \< buy\_price:                        self.handler.create\_order\_at\_market(100, "Sell", symbol) |
 | :---- |
 
 ## **To ensure your strategy is loaded correctly, the following naming rules must be strictly followed**
@@ -247,44 +248,41 @@ To place an order in your strategy, use the method provided by the handler objec
 
 &nbsp;
 
-### **Create order to limit** Place an order at a price you choose. It fills only at your price or a better one — never worse. If someone in the market is already trading at your price it fills on the current tick; otherwise it waits in the order book until someone trades at your price. Use it when the price matters more than filling right away.
+### **Create order to limit** Fill now, but only at your price or a better one — never worse. The order is matched once, on the current tick, and whatever doesn't fill is cancelled at once (IOC). Use it to cap what you pay (Buy) or the least you accept (Sell).
 
 | create\_order\_to\_limit(volume, price, side, symbol) |
 | :---- |
 
 Example usage:
 
-| self.handler.create\_order\_to\_limit(100, 35.67, "Buy", "AOT") self.handler.create\_order\_to\_limit(100, 39.89, "Sell", "PTT") |
+| self.handler.create\_order\_to\_limit(100, 35.75, "Buy", "AOT") self.handler.create\_order\_to\_limit(100, 39.75, "Sell", "PTT") |
 | :---- |
 
 <a id="create-order-to-limit"></a>
 
-**How a limit order is matched.** Every tick says which side started the trade (the `Flag` column of the tick data). `Buy` means a buyer took a seller's offer, so someone was **offering** at that price. `Sell` means a seller hit a buyer's bid, so that price was the **bid**, and the cheapest offer is about one price step higher. "One price step" is 0.25 around 60 baht and 1.00 around 250.
+**How a limit order is matched.** The engine takes the other side's best price to be the last price one **tick size** away (the slippage rule, 1 tick): the offer is `last price + 1 tick`, the bid is `last price − 1 tick`, whatever side the tick was. A tick is 0.25 around 60 baht and 1.00 around 250 — see [Tick size](#tick-size).
 
 | | Buy limit | Sell limit |
 |---|---|---|
-| **When placed** — fills at once if | the offer is at or below your price (`Buy` tick: offer = last price · `Sell` tick: offer = last price + one step) | the bid is at or above your price (`Sell` tick: bid = last price · `Buy` tick: bid = last price − one step) |
-| You pay / receive | the offer — your price or better | the bid — your price or better |
-| **Otherwise it rests**, and fills once | the market trades **below** your price | the market trades **above** your price |
-| You pay / receive | your price | your price |
-| **How many shares** (both cases) | at most the volume of the tick that fills it, in whole lots of 100 | same |
+| Fills if | `last price + 1 tick` is **at or below** your price | `last price − 1 tick` is **at or above** your price |
+| You pay / receive | `last price + 1 tick` — your price or better | `last price − 1 tick` — your price or better |
+| How many shares | at most the tick's volume, in whole lots of 100 | same |
+| What doesn't fill | cancelled at once | cancelled at once |
 
 Fees (commission 0.157% + VAT 7% of it) come on top of every fill.
 
-Example, last price 62.75 for a Buy: on a `Buy` tick a limit at 62.75 fills at once at 62.75; on a `Sell` tick the same order waits; a limit at 63.50 fills at once on either tick, at 62.75 or 63.00 respectively — never at 63.50.
+Example, last price 62.75 (tick 0.25): a Buy limit at 63.00 or higher fills at 63.00; a Buy limit at 62.75 does not fill and is cancelled. A Sell limit at 62.50 or lower fills at 62.50; a Sell limit at 62.75 is cancelled.
 
-**Why a resting order waits for a trade *through* its price.** Other people's orders were queued at your price before yours. The ticks show trades, not how long that queue was, so a trade exactly at your price may have gone to them. A trade beyond your price means the queue at your price was used up — yours included. Example: a Buy resting at 2.94 does not fill while the market trades at 2.94, however much trades there; the first trade at 2.92 fills it, at 2.94.
+- **Only once.** An order for the bar's own stock (`bar["ShareCode"]`) is matched on the current tick. An order for another stock is matched on that stock's next tick. Either way it is then gone, filled or not. A later tick never fills it, so if you still want the trade, place it again.
+- **At most the tick's volume.** A fill is at most the volume of that tick, rounded down to whole lots of 100 (a tick of fewer than 100 shares fills nothing), less what your earlier orders on the same tick already took — market orders included. The rest of the order is cancelled.
+- **The price must be a multiple of the tick size** at that price, in the table of that trading day — e.g. 58.25 is fine at 0.25 steps, 58.10 is rejected. See [Tick size](#tick-size).
+- **Auction ticks** (`OPEN1_E`, `OPEN2_E`, `ATC` — any tick whose `Flag` is not `Buy`/`Sell`) fill nothing.
+- **Cash and holdings are checked again when it fills.** If two Sell orders on one tick both want the same 100 shares, the second is skipped.
+- A limit at `bar["Close"]` does **not** fill: a Buy needs at least `Close + 1 tick`, a Sell at most `Close − 1 tick`.
+- **The day's volume cap.** An order can fill at most what its stock has traded on the other side so far today, less what your team has already bought (for a Buy) or sold (for a Sell) in that stock today, in whole lots of 100. An order bigger than that is still accepted and fills at most what is left (e.g. Buy 100,000 when 50,000 is left → at most 50,000, and no more than the tick's volume); it is refused only when less than 100 shares are left.
+- "created successfully" means the order passed validation (price, cash, holdings, volume), not that it filled. Check with [`check_port_has_stock()`](#check_port_has_stocksymbol-volume) or [`get_all_stocks_info()`](#get_all_stocks_info).
 
-- **Partial fills.** Each fill is at most the volume of the tick that filled it, rounded down to whole lots of 100 (a tick of fewer than 100 shares fills nothing). The rest of the order keeps resting; [`get_open_orders()`](#managing-resting-orders) shows how much is still waiting. When several of your orders fill on one tick, they share its volume in the order you placed them.
-- **Auction ticks** (`OPEN1_E`, `OPEN2_E`, `ATC`) have no side and never fill a limit order.
-- **A resting order lasts for the trading day.** Each day starts with an empty order book; whatever is still waiting at the close is gone — a whole order, or the rest of one that filled in part. Place it again the next day if you still want it.
-- **Orders fill in the order you placed them.** When the price arrives, the engine checks your cash (Buy) or holdings (Sell) again. If they are no longer enough — for example you already spent the cash, or two Sell orders wait on the same 100 shares — that order is cancelled.
-- **Every call places a new order.** A strategy that calls `create_order_to_limit` on every tick while a condition holds piles up resting orders, and they can all fill later. Check [`get_open_orders()`](#managing-resting-orders) first, or cancel what you no longer want.
-- A limit at `bar["Close"]` is **not** guaranteed to fill — on a `Sell` tick it waits, and then needs a trade through its price. When the strategy has to get in or out now, use a market order.
-- **The day's volume cap.** An order is refused if it asks for more than its stock has traded on the other side so far today, less what your team has already bought (for a Buy) or sold (for a Sell) in that stock today.
-- "created successfully" means the order passed validation (cash, holdings, volume) and is in the order book, not that it filled. Check with [`check_port_has_stock()`](#check_port_has_stocksymbol-volume) or [`get_all_stocks_info()`](#get_all_stocks_info).
-
-### **Create order at the market** Fill right away, whatever side the tick was: a Buy pays the latest price plus one price step, a Sell receives the latest price minus one step (plus fees either way). The step stands in for crossing the spread to the other side's best price. Only for the stock of the current bar. Use it when filling now matters more than the price.
+### **Create order at the market** Market-to-Limit IOC: fill now at the other side's best price, whatever side the tick was — a Buy pays the latest price plus one tick, a Sell receives the latest price minus one tick (plus fees either way). The tick stands in for crossing the spread. Like a limit order it gets at most the tick's volume and the rest is cancelled. Only for the stock of the current bar. Use it when filling now matters more than the price.
 
 | create\_order\_at\_market(volume, side, symbol) |
 | :---- |
@@ -298,6 +296,9 @@ A market order fills at the latest price of the bar being processed, so it can o
 
 On success it returns `Market order for AOT (Vol: 1000, Price: 62.5, Side: Buy) submitted successfully.` — like a broker's confirmation, this means the order was **accepted**, not that it filled. Check what you actually hold with [`check_port_has_stock()`](#check_port_has_stocksymbol-volume) or [`get_all_stocks_info()`](#get_all_stocks_info).
 
+- **At most the tick's volume.** A market Buy for 1,000 on a tick of 350 shares gets 300; the other 700 are cancelled.
+- **Not on auction ticks.** On a tick whose `Flag` is not `Buy`/`Sell` (`OPEN1_E`, `OPEN2_E`, `ATC`) a market order fills nothing — so a market order at the close (ATC) gets no shares. The error log says `Market order ... could not be filled: tick <time> is an auction print (<Flag>), not continuous trading.`
+
 ### **Return value from Create order** Both create\_order\_to\_limit() and create\_order\_at\_market() return a string message that indicates whether the order was successfully placed or rejected. This allows your strategy to confirm the outcome of the order and handle errors appropriately. Example of a valid order:
 
 | order\_result \= self.handler.create\_order\_to\_limit(100, 58, "Buy", "AOT")print(order\_result) |
@@ -308,7 +309,7 @@ On success it returns `Market order for AOT (Vol: 1000, Price: 62.5, Side: Buy) 
 | Order 20260909-ORD00012 for AOT (Vol: 100, Price: 58.0, Side: Buy) created successfully. |
 | :---- |
 
-The order number at the start (`20260909-ORD00012`) is what [`cancel_order()`](#managing-resting-orders) takes.
+The order number at the start (`20260909-ORD00012`) is the `Order Number` in the [transaction log](#reading-the-transaction-log).
 
 ### If the order is invalid, such as due to insufficient holdings or an incorrect volume, it will not be registered. Instead, an error message will be returned with the reason. Example of invalid order:
 
@@ -325,41 +326,49 @@ An order can also be rejected for reasons beyond the two shown above — the sam
 | Reason string | When |
 | :---- | :---- |
 | Volume must be a multiple of 100. | volume isn't a multiple of 100 |
+| Limit price must be greater than 0 (got \<price\>). | limit price is 0 or negative |
+| Price \<price\> is not a valid price for \<symbol\>: the tick size at this price is \<tick\> baht, so the price must be a multiple of \<tick\> (nearest valid prices: \<lower\> or \<upper\>). | limit price isn't a multiple of the [tick size](#tick-size), e.g. 42.01 where the tick is 0.25 |
 | Invalid side '\<side\>'. Must be 'Buy' or 'Sell'. | side isn't Buy/Sell |
 | Symbol '\<symbol\>' is not one of the tradable SET50 stocks ... | symbol not in the SET50 list |
 | '\<symbol\>' is a market index, not a tradable stock ... | tried to order an index (SET, SET50, ...) instead of a stock |
 | Insufficient cash balance to cover transaction costs. | Buy order, not enough cash (commission/VAT included) |
 | Cannot sell \<symbol\> as it is not in the portfolio or insufficient volume. | Sell order, not enough held volume |
-| Order's buy volume exceeds the cumulative sell volume from the daily ticks. | Buy order larger than the market's own matched sell volume so far that tick |
-| Order's sell volume exceeds the cumulative buy volume from the daily ticks. | Sell order larger than the market's own matched buy volume so far that tick |
+| Order's buy volume exceeds the cumulative sell volume from the daily ticks. | Buy order when less than 100 shares are left of the day's volume cap (the market's matched sell volume so far today, less what your team bought) |
+| Order's sell volume exceeds the cumulative buy volume from the daily ticks. | Sell order when less than 100 shares are left of the day's volume cap (the market's matched buy volume so far today, less what your team sold) |
 
 <a id="managing-resting-orders"></a>
 
-### **Managing resting orders**
+### **get\_open\_orders / cancel\_order / cancel\_all\_orders**
 
-Limit orders that haven't filled yet wait in the order book. These three methods let your strategy see and cancel them. They cover the whole team's order book, so pass `bar["ShareCode"]` when a strategy should only touch its own stock's orders.
+Since 0.2.7 orders are IOC, so nothing rests in an order book any more. These three methods are kept so strategies written for 0.2.6 keep running. The only order they can ever see is a limit order you placed for **another** stock (not `bar["ShareCode"]`) that hasn't reached that stock's next tick yet.
 
 | Method | Returns |
 | :---- | :---- |
-| `get_open_orders(symbol=None)` | list of dicts, oldest first — one per resting order: `Order Number`, `Type`, `Symbol`, `Side`, `Volume` (shares still waiting — less than you asked for once part of it has filled), `Price` (your limit), `Timestamp` (when placed), `owner`. With `symbol`, only that stock's orders. |
-| `cancel_order(order_number)` | `True` if the order was resting and is now removed; `False` if it already filled, was already cancelled, or never rested. |
+| `get_open_orders(symbol=None)` | list of dicts, oldest first: `Order Number`, `Type`, `Symbol`, `Side`, `Volume`, `Price` (your limit), `Timestamp` (when placed), `owner`. With `symbol`, only that stock's orders. Almost always `[]`. |
+| `cancel_order(order_number)` | `True` if the order was still waiting and is now removed; otherwise `False`. |
 | `cancel_all_orders(symbol=None)` | how many orders were removed — all of them, or only `symbol`'s. |
 
-Example: wait for a dip with one resting Buy per stock, and withdraw it once the signal is gone.
+<a id="tick-size"></a>
 
-```python
-def on_data(self, bar):
-    symbol = bar["ShareCode"]
-    waiting = self.handler.get_open_orders(symbol)
+### **Tick size (ช่วงราคา)**
 
-    if not self.wants_to_buy(symbol):
-        if waiting:
-            self.handler.cancel_all_orders(symbol)   # signal gone: stop waiting
-        return
+The tick size is the smallest price step at a price level. It is the slippage of every fill (1 tick), and a limit price must be a whole multiple of it. SET changes the table on **16 Nov 2026**; the engine uses the table of the trading day being simulated (data: `tradeSim/tick_size.json`).
 
-    if not waiting and not self.handler.check_port_has_stock(symbol, 100):
-        self.handler.create_order_to_limit(100, self.dip_price[symbol], "Buy", symbol)
-```
+| Price (baht) | Tick before 16 Nov 2026 | Tick from 16 Nov 2026 |
+| :---- | :---- | :---- |
+| below 2 | 0.01 | 0.01 |
+| 2 – below 5 | 0.02 | 0.02 |
+| 5 – below 10 | 0.05 | 0.02 |
+| 10 – below 25 | 0.10 | 0.05 |
+| 25 – below 50 | 0.25 | 0.10 |
+| 50 – below 100 | 0.25 | 0.25 |
+| 100 – below 200 | 0.50 | 0.50 |
+| 200 – below 400 | 1.00 | 1.00 |
+| 400 and up | 2.00 | 2.00 |
+
+Example: PTT at 42 has a tick of 0.25 until 13 Nov (42.10 is rejected) and 0.10 from 16 Nov (42.10 is fine).
+
+A sell when the last price sits exactly on a band edge steps one tick of the **lower** band, since the next price under it is in that band: last 100.00 → a Sell fills at 99.75 (tick 0.25), not 99.50; a Buy at 100.00 fills at 100.50 (tick 0.50).
 
 <a id="reading-the-transaction-log"></a>
 
@@ -378,11 +387,11 @@ Every fill is written to `result/<team>/<team>_transaction_log.csv`, one row eac
 | `Placed` | when the order was placed |
 | `Timestamp` | when it filled |
 
-A market Buy shows `Price` one step above `Order Price`; a limit Buy shows `Price` at or below `Order Price`, and `Placed` earlier than `Timestamp` if it had to wait.
+A Buy (market or limit) shows `Price` = `Market Price` + 1 tick, a Sell `Market Price` − 1 tick. A limit Buy's `Price` is at or below its `Order Price`.
 
-**Partial fills.** A limit order can fill in pieces (each fill is at most the volume of the tick that filled it), so one `Order Number` can appear on several rows — one per fill, each with its own `Volume`, `Market Price` and `Timestamp`. Add up `Volume` across an order's rows to see how much of it filled.
+**Partial fills.** An order fills at most once, so one `Order Number` has at most one row. Its `Volume` can be less than you asked for — the tick's volume ran out — and the rest was cancelled at once.
 
-**What never filled.** The log records fills only. Whatever is still resting at the close — a whole order, or the rest of one that filled in part — is cancelled with the day's order book and leaves no row. Example: a Buy for 68,000 with rows of 20,000 and 10,000 filled 30,000; the other 38,000 lapsed at the close. Place it again the next day if you still want it.
+**What never filled.** The log records fills only. An order that didn't fill, or the part of one that didn't, leaves no row. Example: a Buy for 68,000 on a tick of 30,000 shares has one row of 30,000; the other 38,000 were cancelled right then. Check what you hold with [`get_all_stocks_info()`](#get_all_stocks_info).
 
 **How fills become Round-Trips.** All fills of one Buy order make **one lot** (one average cost), and the lot is **one Round-Trip** once it has been sold down to zero (FIFO, oldest lot first) — however many Sell orders that took. Examples:
 
