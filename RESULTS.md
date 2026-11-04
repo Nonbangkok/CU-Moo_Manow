@@ -1,21 +1,21 @@
 # Results - Moo_Manow
 
-## Latest result (as of 2026-11-02)
+## Latest result (as of 2026-11-03)
 
 | Metric | Value |
 |---|---|
-| Portfolio Total Return | -0.0092384667 |
-| Portfolio Maximum Drawdown (%) | 0 |
-| Excess Return | -0.0092 |
-| Calmar Ratio | 0 |
-| Total Round-Trip | 5 |
-| Win Rate | 0.0 |
-| Expected Payoff | -184.77 |
+| Portfolio Total Return | -0.0132206339 |
+| Portfolio Maximum Drawdown (%) | 0.0 |
+| Excess Return | 0.8501 |
+| Calmar Ratio | -3.319652861417732 |
+| Total Round-Trip | 10 |
+| Win Rate | 10.0 |
+| Expected Payoff | -132.21 |
 | Average Portfolio Exposure | 0.0 |
-| Benchmark Return | 0.0 |
-| Benchmark Maximum Drawdown | 0.0 |
+| Benchmark Return | -0.8633 |
+| Benchmark Maximum Drawdown | 0.8633 |
 
-## Current holdings (as of 2026-11-02)
+## Current holdings (as of 2026-11-03)
 
 _No open positions (fully in cash) at end of this day._
 
