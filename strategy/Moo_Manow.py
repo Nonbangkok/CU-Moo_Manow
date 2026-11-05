@@ -13,9 +13,11 @@ class Moo_Manow(Strategy_template):
     About TARGET_EXPOSURE of NAV is invested, split equally.
 
     Intraday the stock is only bought/sold toward that target, in market IOC
-    orders sized by what the tape can fill. A position up TAKE_PROFIT is
-    partly sold and bought back (locks in winning round trips); one down
-    STOP_LOSS is closed.
+    orders sized by what the tape can fill. Once a position is built and up
+    TAKE_PROFIT, its oldest lots (about TAKE_PROFIT_FRACTION of it) are sold
+    whole and bought back: the engine only counts a Round-Trip when a FIFO
+    lot is fully closed, so selling an arbitrary share count locks in the
+    gain but not the win. A position down STOP_LOSS is closed.
 
     The engine builds one instance per symbol, so the daily ranking is
     computed once and shared through the class-level _plans cache.
@@ -38,12 +40,18 @@ class Moo_Manow(Strategy_template):
     TARGET_EXPOSURE = 0.90
     TAKE_PROFIT = 0.03
     TAKE_PROFIT_FRACTION = 1 / 3
+    TAKE_PROFIT_MIN_BUILT = 0.8  # no take-profit while still buying the position
+    TAKE_PROFIT_MAX_FRACTION = 0.5  # never sell more than this of a position on a take-profit
+    # One buy order is one FIFO lot; keeping lots small lets a take-profit
+    # close whole lots without dumping most of the position.
+    MAX_BUY_FRACTION = 0.25
     STOP_LOSS = 0.10
     TOP_UP_GAP = 0.10
     LOT = 100
     ACT_EVERY_N_TICKS = 20
-    # Every fill pays one price step of slippage, so skip new buys whose step
-    # is a large fraction of the price (mostly cheap stocks).
+    # Every fill pays one price step of slippage (measured ~0.36% a side on
+    # the Sep 2026 tapes), so skip new buys whose step is a large fraction of
+    # the price (mostly cheap stocks).
     MAX_TICK_FRACTION = 0.005
     # SET price steps: (price below, tick). The table changes on 2026-11-16.
     TICKS_OLD = ((2, 0.01), (5, 0.02), (10, 0.05), (25, 0.10), (100, 0.25), (200, 0.50), (400, 1.00), (1e12, 2.00))
@@ -60,6 +68,7 @@ class Moo_Manow(Strategy_template):
         self.target_volume = None
         self.day_done = False  # no more buying today (stop-loss hit)
         self.took_profit = False
+        self.tp_goal_held = None  # shares to keep after a take-profit still being filled
 
     def _daily_plan(self):
         history = {s: self.handler.get_historical_data(s, self.SMA_DAYS + 1) for s in self.UNIVERSE}
@@ -117,6 +126,21 @@ class Moo_Manow(Strategy_template):
         self._plans[key] = plan
         return plan
 
+    @staticmethod
+    def _oldest_whole_lots(lots, want, limit):
+        """Shares in the oldest lots whose total first reaches `want` without
+        passing `limit` (at least one lot). The engine sells FIFO, so selling
+        exactly this many closes those lots in full and each one counts as a
+        Round-Trip."""
+        total = 0
+        for lot in sorted(lots, key=lambda lot: lot.buy_time):
+            if total and total + lot.get_actual_vol() > limit:
+                break
+            total += lot.get_actual_vol()
+            if total >= want:
+                break
+        return total
+
     def on_data(self, bar):
         symbol = bar["ShareCode"]
         is_target = symbol in self.plan["targets"]
@@ -142,23 +166,34 @@ class Moo_Manow(Strategy_template):
                 self.handler.create_order_at_market(held, "Sell", symbol)
             return
 
+        if self.target_volume is None:
+            nav = self.handler.get_portfolio_info()["Net Asset Value"]
+            budget = nav * self.TARGET_EXPOSURE / self.TOP_K
+            self.target_volume = int(budget / price) // self.LOT * self.LOT
+
+        if self.tp_goal_held is not None:
+            # A take-profit sell fills only up to the tick's volume; keep
+            # selling until the planned lots are gone, then allow buying back.
+            if held > self.tp_goal_held:
+                self.handler.create_order_at_market(held - self.tp_goal_held, "Sell", symbol)
+                return
+            self.tp_goal_held = None
+
         if held >= self.LOT:
             cost = sum(lot.get_buy_price() * lot.get_actual_vol() for lot in lots) / held
             if price <= cost * (1 - self.STOP_LOSS):
                 self.day_done = True
                 self.handler.create_order_at_market(held, "Sell", symbol)
                 return
-            if not self.took_profit and price >= cost * (1 + self.TAKE_PROFIT):
-                volume = int(held * self.TAKE_PROFIT_FRACTION) // self.LOT * self.LOT
+            if (not self.took_profit and held >= self.target_volume * self.TAKE_PROFIT_MIN_BUILT
+                    and price >= cost * (1 + self.TAKE_PROFIT)):
+                volume = self._oldest_whole_lots(lots, held * self.TAKE_PROFIT_FRACTION,
+                                                 held * self.TAKE_PROFIT_MAX_FRACTION)
                 if volume >= self.LOT:
                     self.took_profit = True
+                    self.tp_goal_held = held - volume
                     self.handler.create_order_at_market(volume, "Sell", symbol)
                     return
-
-        if self.target_volume is None:
-            nav = self.handler.get_portfolio_info()["Net Asset Value"]
-            budget = nav * self.TARGET_EXPOSURE / self.TOP_K
-            self.target_volume = int(budget / price) // self.LOT * self.LOT
 
         missing = (self.target_volume - held) // self.LOT * self.LOT
         # Small top-ups cost fees and pile up tiny lots; only fill real gaps.
@@ -166,6 +201,7 @@ class Moo_Manow(Strategy_template):
             return
         # Leave room for slippage and fees; the engine validates exact cost.
         affordable = int(self.handler.get_cash_balance() / (price * 1.01)) // self.LOT * self.LOT
-        volume = min(missing, affordable)
+        max_lot = max(self.LOT, int(self.target_volume * self.MAX_BUY_FRACTION) // self.LOT * self.LOT)
+        volume = min(missing, affordable, max_lot)
         if volume >= self.LOT:
             self.handler.create_order_at_market(volume, "Buy", symbol)
