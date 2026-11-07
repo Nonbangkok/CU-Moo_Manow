@@ -1,0 +1,842 @@
+EARNINGS-REACTION DRIFT, SET50 NAMES (2024-01 .. 2026-11-06)
+====================================================================================================
+Data: marketInfo/daily_history (daily OHLCV, unadjusted prices), SET50.csv as the market; BANPU excluded, KTB has no file.
+Universe: 47 stocks (7 banks: BBL, KBANK, KKP, SCB, TCAP, TISCO, TTB).
+Event day = largest |stock return - SET50 return| (close-to-close) inside each reporting window, kept only if its volume is
+  >= 1.5x the mean volume of the 20 trading days before the window. One event at most per stock per window.
+Windows: general 02-15..03-05 / 05-01..05-17 / 08-01..08-17 / 11-01..11-17; banks 01-15..01-25 / 04-15..04-25 / 07-15..07-25 / 10-15..10-25.
+Drift d{h} = market-adjusted return from the event close to the close h trading days later (stock minus SET50, simple difference).
+o{h} = the same measured from the NEXT day's open (what a portfolio can trade after seeing the reaction); 'raw' = not market-adjusted.
+Stats: mean, median, t-stat (naive), t clustered by calendar window (events in one window share market noise), hit% = share > 0, n.
+  For NEG groups a hit% above 50 means the stock bounced (reversal); for POS groups above 50 means continuation.
+Placebo = same selection on 12-trading-day blocks outside widened reporting periods (01-10..03-12, 04-10..05-24, 07-10..08-24, 10-10..11-24).
+Caveats: prices are not dividend-adjusted, so XD days (mostly late Feb-May, Aug-Sep; e.g. TISCO XD 2025-04-25 falls inside the April bank
+  window) can be picked as 'reactions' and bias negative-reaction drift toward zero. Some genuine reactions fall just outside the spec
+  windows (AOT -12.5% and ADVANC +6.8% on 2025-02-13/14, SCC/PTTEP/DELTA month-end reports); see the wide-window check in section 7.
+  Sample is small (~2.7 years, 3 years of Q4 and 2-3 of the others); t-stats above ~2 are suggestive, not proof.
+
+1. EVENT DETECTION
+----------------------------------------------------------------------------------------------------
+  window     kind     start       end        days  candidates  passed(vol>=1.5x)
+  B2024Q4    bank     2024-01-15  2024-01-25     9           7       5
+  G2024Q4    general  2024-02-15  2024-03-05    13          36      26
+  B2024Q1    bank     2024-04-15  2024-04-25     7           7       6
+  G2024Q1    general  2024-05-01  2024-05-17    11          36      19
+  B2024Q2    bank     2024-07-15  2024-07-25     8           7       3
+  G2024Q2    general  2024-08-01  2024-08-17    11          36      27
+  B2024Q3    bank     2024-10-15  2024-10-25     8           7       4
+  G2024Q3    general  2024-11-01  2024-11-17    11          36      21
+  B2025Q4    bank     2025-01-15  2025-01-25     8           7       5
+  G2025Q4    general  2025-02-15  2025-03-05    13          36      24
+  B2025Q1    bank     2025-04-15  2025-04-25     8           7       4
+  G2025Q1    general  2025-05-01  2025-05-17     9          38      23
+  B2025Q2    bank     2025-07-15  2025-07-25     9           7       2
+  G2025Q2    general  2025-08-01  2025-08-17     9          39      19
+  B2025Q3    bank     2025-10-15  2025-10-25     7           7       7
+  G2025Q3    general  2025-11-01  2025-11-17    11          40      20
+  B2026Q4    bank     2026-01-15  2026-01-25     7           7       6
+  G2026Q4    general  2026-02-15  2026-03-05    13          40      31
+  B2026Q1    bank     2026-04-15  2026-04-25     7           7       6
+  G2026Q1    general  2026-05-01  2026-05-17     9          40      20
+  B2026Q2    bank     2026-07-15  2026-07-25     8           7       5
+  G2026Q2    general  2026-08-01  2026-08-17    10          40      14
+  B2026Q3    bank     2026-10-15  2026-10-25     5           7       3
+  G2026Q3    general  2026-11-01  2026-11-17     5          40      16   (in progress, excluded)
+  Completed windows: 23; candidate stock-windows 501; passed volume filter 300 (60%).
+  Placebo: 31 blocks of 12 days, 1389 candidates, 530 passed (38%).
+
+  Reaction size of the kept events (|ar| = |market-adjusted event-day return|):
+                   <2%    2-4%    4-7%     >7%     all   mean|ar|  share>=2%
+  earnings POS       12      51      70      28     161     5.07%     93%
+  earnings NEG        7      58      59      15     139     4.66%     95%
+  placebo  POS       23     128     122      41     314     4.66%     93%
+  placebo  NEG       33      93      70      20     216     4.07%     85%
+  Kept earnings events with |ar|>=2%: mean raw event-day return +5.25% (POS) / -5.26% (NEG); mean volume ratio 3.2x (median 2.5x).
+
+2. DRIFT BY REACTION SIGN (earnings events with |ar| >= 2%)
+----------------------------------------------------------------------------------------------------
+  Market-adjusted drift from the event CLOSE (d{h}):
+  POSITIVE reaction (ar >= +2%)
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.17    -0.40    +0.40    +1.34    +1.01
+    median %          -0.08    -0.25    +0.28    +0.35    +0.22
+    t-stat            -1.12    -1.54    +1.04    +2.30    +1.54
+    t (clustered)     -1.02    -1.08    +0.77    +2.15    +1.89
+    hit % (>0)           48       46       52       51       52
+    n                   149      149      149      149      147
+
+  NEGATIVE reaction (ar <= -2%)
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.31    -0.54    -0.61    -0.87    -1.21
+    median %          -0.05    -0.66    -0.64    -0.97    -1.38
+    t-stat            -1.56    -1.81    -1.72    -1.85    -2.40
+    t (clustered)     -1.37    -1.72    -2.02    -1.72    -1.98
+    hit % (>0)           48       38       39       39       39
+    n                   132      132      132      132      131
+
+  SIGNED drift (drift x sign of reaction; >0 = continuation, <0 = reversal), POS and NEG pooled
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            +0.05    +0.04    +0.50    +1.12    +1.11
+    median %          -0.03    +0.23    +0.45    +0.73    +0.74
+    t-stat            +0.43    +0.22    +1.90    +2.95    +2.64
+    t (clustered)     +0.34    +0.15    +1.57    +2.97    +2.83
+    hit % (>0)           49       53       57       56       56
+    n                   281      281      281      281      278
+
+  Overnight gap to the next open (market-adjusted; what you miss by waiting for the next morning):
+    POS: mean -0.02%  median -0.07%  share>0 46%  n=149
+    NEG: mean -0.18%  median -0.06%  share>0 48%  n=132
+
+  Market-adjusted drift from the NEXT OPEN (o{h}); h=1 is next-day open-to-close:
+  POSITIVE reaction
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.14    -0.38    +0.43    +1.38    +1.05
+    median %          -0.07    -0.48    +0.21    +0.21    +0.17
+    t-stat            -0.96    -1.55    +1.13    +2.31    +1.57
+    t (clustered)     -1.01    -1.15    +0.91    +2.37    +2.15
+    hit % (>0)           47       43       54       52       53
+    n                   149      149      149      149      147
+
+  NEGATIVE reaction
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.12    -0.35    -0.42    -0.67    -1.03
+    median %          -0.08    -0.49    -0.45    -0.72    -1.24
+    t-stat            -0.62    -1.22    -1.21    -1.41    -2.05
+    t (clustered)     -0.70    -1.68    -1.74    -1.44    -1.91
+    hit % (>0)           45       41       46       41       39
+    n                   132      132      132      132      131
+
+3. DRIFT BY REACTION SIZE BUCKET x SIGN (market-adjusted, from the event close)
+----------------------------------------------------------------------------------------------------
+  POS |ar| <2%
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.59    -1.13    -0.86    -1.02    -1.88
+    median %          -0.65    -0.73    -0.79    -1.23    -1.71
+    t-stat            -2.11    -1.95    -1.29    -0.85    -1.57
+    t (clustered)     -2.37    -2.24    -1.43    -0.83    -1.58
+    hit % (>0)           25       33       42       25       17
+    n                    12       12       12       12       12
+
+  NEG |ar| <2%
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            +0.11    -0.51    +0.20    -0.46    -1.66
+    median %          +0.26    -0.08    -1.05    -0.57    -2.66
+    t-stat            +0.35    -0.80    +0.24    -0.32    -0.82
+    t (clustered)     +0.35    -0.83    +0.21    -0.32    -0.80
+    hit % (>0)           57       29       43       29       43
+    n                     7        7        7        7        7
+
+  POS |ar| 2-4%
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.11    -0.11    +0.41    -0.38    -0.98
+    median %          +0.02    -0.07    +0.52    -0.50    -1.58
+    t-stat            -0.67    -0.42    +1.29    -0.76    -1.50
+    t (clustered)     -0.63    -0.39    +1.21    -0.79    -1.55
+    hit % (>0)           51       49       59       37       39
+    n                    51       51       51       51       49
+
+  NEG |ar| 2-4%
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            +0.11    +0.15    -0.05    -0.43    -0.13
+    median %          -0.05    -0.62    -0.36    -0.97    -0.61
+    t-stat            +0.56    +0.41    -0.12    -0.83    -0.21
+    t (clustered)     +0.49    +0.43    -0.11    -0.83    -0.17
+    hit % (>0)           48       43       43       33       40
+    n                    58       58       58       58       58
+
+  POS |ar| 4-7%
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.11    -0.35    +0.27    +1.96    +1.88
+    median %          +0.02    -0.32    -0.93    +1.09    +1.75
+    t-stat            -0.52    -0.91    +0.47    +2.24    +1.90
+    t (clustered)     -0.44    -0.71    +0.37    +2.42    +2.46
+    hit % (>0)           50       44       47       54       59
+    n                    70       70       70       70       70
+
+  NEG |ar| 4-7%
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.39    -0.74    -0.52    -0.34    -0.99
+    median %          +0.05    -0.56    -0.53    +0.03    -1.60
+    t-stat            -1.43    -1.67    -1.07    -0.49    -1.30
+    t (clustered)     -1.48    -1.65    -1.29    -0.46    -1.20
+    hit % (>0)           53       39       39       51       43
+    n                    59       59       59       59       58
+
+  POS |ar| >7%
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.42    -1.05    +0.70    +2.90    +2.32
+    median %          -0.58    -0.61    +0.36    +3.45    +1.60
+    t-stat            -0.80    -1.19    +0.51    +1.50    +1.13
+    t (clustered)     -0.98    -1.24    +0.48    +1.75    +1.37
+    hit % (>0)           36       43       54       68       57
+    n                    28       28       28       28       28
+
+  NEG |ar| >7%
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -1.60    -2.41    -3.12    -4.64    -6.24
+    median %          -1.83    -2.83    -4.02    -5.81    -7.47
+    t-stat            -1.50    -1.83    -1.74    -2.11    -3.68
+    t (clustered)     -2.95    -3.29    -3.18    -2.45    -2.85
+    hit % (>0)           33       13       20       20       20
+    n                    15       15       15       15       15
+
+  Same, from the next open (o{h}), buckets >= 2% only:
+  POS |ar| 2-4%
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.14    -0.15    +0.37    -0.43    -1.07
+    median %          +0.03    -0.12    +0.48    -0.88    -1.63
+    t-stat            -0.76    -0.51    +1.10    -0.84    -1.65
+    t (clustered)     -0.90    -0.48    +1.10    -0.83    -1.66
+    hit % (>0)           51       49       65       41       41
+    n                    51       51       51       51       49
+
+  NEG |ar| 2-4%
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            +0.16    +0.20    -0.00    -0.39    -0.09
+    median %          -0.06    -0.38    +0.04    -0.88    -0.84
+    t-stat            +0.96    +0.57    -0.01    -0.75    -0.14
+    t (clustered)     +0.95    +0.68    -0.01    -0.79    -0.12
+    hit % (>0)           48       43       50       34       43
+    n                    58       58       58       58       58
+
+  POS |ar| 4-7%
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.09    -0.32    +0.31    +2.04    +1.96
+    median %          -0.09    -0.71    -0.61    +0.40    +1.61
+    t-stat            -0.45    -0.86    +0.53    +2.14    +1.86
+    t (clustered)     -0.47    -0.71    +0.45    +2.45    +2.52
+    hit % (>0)           44       40       47       56       59
+    n                    70       70       70       70       70
+
+  NEG |ar| 4-7%
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.07    -0.41    -0.19    +0.01    -0.65
+    median %          -0.03    -0.24    -0.28    +0.16    -1.15
+    t-stat            -0.25    -0.94    -0.42    +0.02    -0.81
+    t (clustered)     -0.34    -1.13    -0.53    +0.02    -0.77
+    hit % (>0)           47       44       49       51       43
+    n                    59       59       59       59       58
+
+  POS |ar| >7%
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.27    -0.94    +0.83    +3.04    +2.47
+    median %          -0.36    -0.63    -0.03    +3.53    +2.25
+    t-stat            -0.52    -1.27    +0.64    +1.64    +1.27
+    t (clustered)     -0.58    -1.33    +0.59    +1.83    +1.47
+    hit % (>0)           46       39       50       61       61
+    n                    28       28       28       28       28
+
+  NEG |ar| >7%
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -1.39    -2.22    -2.89    -4.48    -6.14
+    median %          -1.62    -1.64    -2.97    -4.85    -4.61
+    t-stat            -1.30    -1.80    -1.62    -2.18    -4.10
+    t (clustered)     -1.94    -3.06    -2.77    -3.11    -3.61
+    hit % (>0)           27       20       20       27        7
+    n                    15       15       15       15       15
+
+4. DRIFT BY REPORTING SEASON x SIGN (|ar| >= 2%, market-adjusted, from the event close)
+----------------------------------------------------------------------------------------------------
+  Q4 results (Jan-Mar)  POS   [windows: B2024Q4, B2025Q4, G2024Q4, G2025Q4, G2026Q4]
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.15    -0.43    +0.79    +1.52    +1.58
+    median %          -0.10    -0.11    +0.53    +0.74    +1.49
+    t-stat            -0.49    -0.81    +1.07    +1.53    +1.29
+    t (clustered)     -0.34    -0.53    +0.57    +0.90    +1.39
+    hit % (>0)           43       48       57       57       59
+    n                    46       46       46       46       46
+
+  Q4 results (Jan-Mar)  NEG   [windows: B2024Q4, B2026Q4, G2024Q4, G2025Q4, G2026Q4]
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.80    -1.03    -1.02    -1.82    -2.79
+    median %          -0.25    -1.06    -1.57    -2.55    -3.28
+    t-stat            -1.99    -1.83    -1.58    -2.17    -3.04
+    t (clustered)     -1.70    -1.70    -2.17    -3.96    -2.93
+    hit % (>0)           44       29       29       31       31
+    n                    45       45       45       45       45
+
+  Q1 results (Apr-May)  POS   [windows: B2024Q1, B2026Q1, G2024Q1, G2025Q1, G2026Q1]
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.07    -0.34    -0.34    +1.74    +1.91
+    median %          +0.27    -1.07    -1.11    +0.50    +0.68
+    t-stat            -0.23    -0.61    -0.45    +1.22    +1.21
+    t (clustered)     -0.18    -0.37    -0.28    +1.93    +5.59
+    hit % (>0)           58       42       44       53       53
+    n                    36       36       36       36       36
+
+  Q1 results (Apr-May)  NEG   [windows: B2024Q1, B2025Q1, B2026Q1, G2024Q1, G2025Q1, G2026Q1]
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            +0.11    -0.00    -0.25    -1.04    -0.73
+    median %          -0.01    -0.16    -0.03    -1.08    -0.63
+    t-stat            +0.36    -0.01    -0.39    -1.16    -0.78
+    t (clustered)     +0.64    -0.01    -0.35    -1.20    -0.76
+    hit % (>0)           49       46       49       40       40
+    n                    35       35       35       35       35
+
+  Q2 results (Jul-Aug)  POS   [windows: B2025Q2, B2026Q2, G2024Q2, G2025Q2, G2026Q2]
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.29    -0.20    +0.78    +0.56    +0.49
+    median %          -0.68    -0.49    +0.32    -0.40    -0.03
+    t-stat            -0.85    -0.47    +1.15    +0.64    +0.44
+    t (clustered)     -0.96    -0.38    +1.63    +0.81    +0.52
+    hit % (>0)           36       44       54       49       46
+    n                    39       39       39       39       39
+
+  Q2 results (Jul-Aug)  NEG   [windows: B2024Q2, B2025Q2, B2026Q2, G2024Q2, G2025Q2, G2026Q2]
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.26    -0.41    -0.07    +1.20    +1.24
+    median %          +0.08    -1.17    -0.66    +0.48    +0.57
+    t-stat            -0.75    -0.68    -0.10    +1.39    +1.41
+    t (clustered)     -1.27    -0.62    -0.14    +1.39    +1.98
+    hit % (>0)           52       45       45       52       55
+    n                    29       29       29       29       29
+
+  Q3 results (Oct-Nov)  POS   [windows: B2024Q3, B2025Q3, B2026Q3, G2024Q3, G2025Q3]
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.18    -0.70    +0.15    +1.60    -0.44
+    median %          +0.12    -0.09    +0.20    -0.34    -0.63
+    t-stat            -0.64    -1.24    +0.16    +1.08    -0.35
+    t (clustered)     -0.89    -0.84    +0.52    +1.17    -0.32
+    hit % (>0)           57       50       54       43       46
+    n                    28       28       28       28       26
+
+  Q3 results (Oct-Nov)  NEG   [windows: B2024Q3, B2025Q3, B2026Q3, G2024Q3, G2025Q3]
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.04    -0.56    -1.02    -1.36    -1.98
+    median %          +0.04    -0.64    -1.01    -1.59    -2.66
+    t-stat            -0.09    -0.72    -1.13    -1.15    -1.61
+    t (clustered)     -0.07    -1.54    -1.67    -1.16    -1.96
+    hit % (>0)           52       35       35       39       32
+    n                    23       23       23       23       22
+
+  By calendar year (|ar| >= 2%):
+  2024  POS
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.06    -0.43    +0.42    +0.95    +0.94
+    median %          +0.07    -0.34    +0.29    -0.34    +0.40
+    t-stat            -0.26    -0.91    +0.65    +1.08    +1.05
+    t (clustered)     -0.20    -0.54    +0.73    +0.98    +1.94
+    hit % (>0)           54       45       52       46       52
+    n                    56       56       56       56       56
+
+  2024  NEG
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            +0.15    -0.43    -0.42    +0.20    +0.07
+    median %          +0.25    -0.66    -0.41    -0.71    -0.09
+    t-stat            +0.57    -0.98    -0.79    +0.31    +0.10
+    t (clustered)     +0.64    -1.36    -2.32    +0.30    +0.15
+    hit % (>0)           60       42       42       42       50
+    n                    50       50       50       50       50
+
+  2025  POS
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            +0.05    +0.19    +0.84    +1.79    +1.35
+    median %          -0.10    +0.23    +0.67    +1.82    +1.91
+    t-stat            +0.20    +0.53    +1.46    +2.04    +1.39
+    t (clustered)     +0.21    +0.57    +0.74    +1.53    +1.10
+    hit % (>0)           49       55       58       60       60
+    n                    55       55       55       55       55
+
+  2025  NEG
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.72    -0.77    -1.17    -2.06    -2.30
+    median %          -0.79    -0.59    -1.07    -1.59    -2.15
+    t-stat            -1.54    -1.27    -1.62    -2.02    -2.48
+    t (clustered)     -2.91    -1.88    -2.45    -2.74    -2.92
+    hit % (>0)           37       34       34       34       27
+    n                    41       41       41       41       41
+
+  2026  POS
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.66    -1.21    -0.27    +1.24    +0.60
+    median %          -0.76    -1.40    -1.57    -0.31    -1.54
+    t-stat            -2.22    -2.32    -0.33    +0.89    +0.34
+    t (clustered)     -3.90    -2.60    -0.41    +1.06    +0.58
+    hit % (>0)           37       34       45       45       39
+    n                    38       38       38       38       36
+
+  2026  NEG
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.45    -0.45    -0.27    -0.99    -1.69
+    median %          -0.16    -0.86    -0.38    -0.96    -1.54
+    t-stat            -1.62    -0.83    -0.46    -1.29    -1.64
+    t (clustered)     -0.85    -0.47    -0.29    -1.08    -1.16
+    hit % (>0)           46       37       39       41       38
+    n                    41       41       41       41       40
+
+  Banks vs non-banks (|ar| >= 2%):
+  general  POS
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.19    -0.45    +0.26    +1.25    +0.99
+    median %          -0.03    -0.25    +0.25    +0.17    +0.12
+    t-stat            -1.15    -1.55    +0.62    +1.97    +1.39
+    t (clustered)     -1.02    -1.06    +0.44    +1.78    +1.65
+    hit % (>0)           48       45       51       50       50
+    n                   131      131      131      131      131
+
+  general  NEG
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.37    -0.55    -0.49    -0.64    -0.88
+    median %          -0.13    -0.79    -0.51    -0.96    -1.09
+    t-stat            -1.56    -1.52    -1.14    -1.15    -1.51
+    t (clustered)     -1.35    -1.44    -1.34    -1.09    -1.23
+    hit % (>0)           48       38       42       42       42
+    n                   106      106      106      106      106
+
+  bank  POS
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.01    -0.04    +1.43    +1.95    +1.18
+    median %          -0.11    -0.19    +0.86    +1.76    +1.09
+    t-stat            -0.02    -0.09    +1.50    +1.50    +0.80
+    t (clustered)     -0.02    -0.06    +1.70    +1.69    +1.08
+    hit % (>0)           44       50       61       56       62
+    n                    18       18       18       18       16
+
+  bank  NEG
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.06    -0.52    -1.10    -1.81    -2.59
+    median %          -0.02    -0.62    -1.16    -1.23    -1.46
+    t-stat            -0.22    -1.27    -2.69    -2.49    -3.07
+    t (clustered)     -0.26    -0.98    -1.94    -1.72    -2.05
+    hit % (>0)           50       38       23       31       28
+    n                    26       26       26       26       25
+
+5. PLACEBO: LARGEST MOVES OUTSIDE THE REPORTING PERIODS (same volume filter), market-adjusted from the close
+----------------------------------------------------------------------------------------------------
+  placebo POSITIVE jump (|ar| >= 2%)
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.22    -0.36    -0.42    -0.16    -0.45
+    median %          -0.28    -0.26    -0.51    -0.57    -1.09
+    t-stat            -1.67    -1.90    -1.76    -0.44    -0.91
+    t (clustered)     -1.44    -1.75    -1.62    -0.46    -0.85
+    hit % (>0)           44       46       45       46       40
+    n                   291      291      291      291      291
+
+  placebo NEGATIVE jump (|ar| >= 2%)
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            +0.31    +0.46    +0.73    +0.32    -0.09
+    median %          +0.29    +0.36    +0.30    -0.28    -0.64
+    t-stat            +2.22    +2.00    +2.41    +0.77    -0.16
+    t (clustered)     +2.22    +1.78    +2.18    +0.61    -0.13
+    hit % (>0)           57       54       52       49       46
+    n                   183      183      183      183      183
+
+  placebo POS |ar| 2-4%
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.06    -0.30    -0.49    -0.33    -0.54
+    median %          -0.23    -0.33    -0.76    -0.83    -0.59
+    t-stat            -0.45    -1.40    -1.79    -0.83    -1.00
+    t (clustered)     -0.37    -1.11    -1.57    -0.68    -0.88
+    hit % (>0)           45       45       40       42       45
+    n                   128      128      128      128      128
+
+  placebo NEG |ar| 2-4%
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            +0.36    +0.22    +0.31    +0.06    -0.56
+    median %          +0.27    +0.39    +0.23    -0.04    -0.80
+    t-stat            +2.48    +0.93    +1.13    +0.12    -1.06
+    t (clustered)     +2.68    +0.88    +1.02    +0.12    -0.91
+    hit % (>0)           57       57       53       49       41
+    n                    93       93       93       93       93
+
+  placebo POS |ar| 4-7%
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.26    -0.37    -0.04    +0.54    +0.49
+    median %          -0.47    -0.07    +0.16    +0.13    -1.15
+    t-stat            -1.40    -1.33    -0.11    +1.00    +0.68
+    t (clustered)     -1.46    -1.26    -0.09    +0.87    +0.54
+    hit % (>0)           42       48       51       52       38
+    n                   122      122      122      122      122
+
+  placebo NEG |ar| 4-7%
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            +0.30    +0.56    +0.45    +0.41    -0.35
+    median %          +0.13    -0.13    -0.43    -0.96    -1.70
+    t-stat            +1.41    +1.34    +0.77    +0.54    -0.31
+    t (clustered)     +1.59    +1.63    +0.79    +0.47    -0.28
+    hit % (>0)           54       47       44       41       44
+    n                    70       70       70       70       70
+
+  placebo POS |ar| >7%
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.60    -0.55    -1.35    -1.71    -2.98
+    median %          -0.22    -1.05    -0.96    -1.92    -2.98
+    t-stat            -0.94    -0.64    -1.42    -1.13    -1.38
+    t (clustered)     -0.68    -0.52    -1.30    -1.09    -1.33
+    hit % (>0)           46       44       44       39       32
+    n                    41       41       41       41       41
+
+  placebo NEG |ar| >7%
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            +0.06    +1.26    +3.62    +1.21    +3.04
+    median %          +0.68    +2.12    +4.36    +2.64    +4.21
+    t-stat            +0.08    +1.15    +3.09    +0.68    +1.65
+    t (clustered)     +0.08    +1.02    +3.31    +0.72    +1.72
+    hit % (>0)           70       65       75       70       75
+    n                    20       20       20       20       20
+
+  Earnings minus placebo, mean market-adjusted drift from the close (Welch t on the difference):
+  group              h   earn mean%  n_e   plac mean%  n_p   diff%   t(diff)
+  POS 2-4%           1       -0.11    51       -0.06   128    -0.06    -0.27
+  POS 2-4%           5       +0.41    51       -0.49   128    +0.90    +2.15
+  POS 2-4%          10       -0.38    51       -0.33   128    -0.05    -0.08
+  POS 2-4%          15       -0.98    49       -0.54   128    -0.44    -0.52
+  NEG 2-4%           1       +0.11    58       +0.36    93    -0.25    -0.99
+  NEG 2-4%           5       -0.05    58       +0.31    93    -0.36    -0.73
+  NEG 2-4%          10       -0.43    58       +0.06    93    -0.49    -0.71
+  NEG 2-4%          15       -0.13    58       -0.56    93    +0.43    +0.52
+  POS 4-7%           1       -0.11    70       -0.26   122    +0.15    +0.51
+  POS 4-7%           5       +0.27    70       -0.04   122    +0.31    +0.45
+  POS 4-7%          10       +1.96    70       +0.54   122    +1.42    +1.37
+  POS 4-7%          15       +1.88    70       +0.49   122    +1.39    +1.13
+  NEG 4-7%           1       -0.39    59       +0.30    70    -0.69    -1.99
+  NEG 4-7%           5       -0.52    59       +0.45    70    -0.97    -1.27
+  NEG 4-7%          10       -0.34    59       +0.41    70    -0.75    -0.73
+  NEG 4-7%          15       -0.99    58       -0.35    70    -0.64    -0.48
+  POS >7%            1       -0.42    28       -0.60    41    +0.18    +0.21
+  POS >7%            5       +0.70    28       -1.35    41    +2.05    +1.23
+  POS >7%           10       +2.90    28       -1.71    41    +4.60    +1.88
+  POS >7%           15       +2.32    28       -2.98    41    +5.30    +1.78
+  NEG >7%            1       -1.60    15       +0.06    20    -1.66    -1.26
+  NEG >7%            5       -3.12    15       +3.62    20    -6.74    -3.14
+  NEG >7%           10       -4.64    15       +1.21    20    -5.85    -2.07
+  NEG >7%           15       -6.24    15       +3.04    20    -9.29    -3.70
+
+  Size-matched aggregate (placebo bucket means re-weighted to the earnings bucket mix), |ar| >= 2%:
+  sign   h   earn mean%   matched placebo mean%   diff%   t(diff)
+  POS    1      -0.17        -0.25              +0.08   +0.38
+  POS    5      +0.40        -0.44              +0.84   +1.79
+  POS   10      +1.34        -0.18              +1.52   +2.14
+  POS   15      +1.01        -0.51              +1.52   +1.76
+  NEG    1      -0.31        +0.30              -0.61   -2.49
+  NEG    5      -0.61        +0.75              -1.36   -2.86
+  NEG   10      -0.87        +0.35              -1.22   -1.88
+  NEG   15      -1.21        -0.05              -1.15   -1.50
+
+6. PORTFOLIO QUESTIONS (long-only, ~1% round-trip cost, 15 trading days left)
+----------------------------------------------------------------------------------------------------
+
+  (1) After a NEGATIVE reaction worse than -4% (market-adjusted): sell next morning, or hold 10-15 days?
+      Events: n=74 (earnings), placebo n=90. Mean event-day ar -6.23%, mean raw -6.84%.
+      Holding = keep the stock from the next open; selling = exit at the next open and either sit in cash (one-way cost ~0.5%,
+      compare with the RAW drift) or redeploy into a market-like position (~1% round trip, compare with the MARKET-ADJUSTED drift).
+    overnight gap (adj) close->next open n=74   mean  -0.28%  median  -0.09%  t -1.46  share>0  47%  p10  -1.78%  p25  -0.51%  p75  +0.48%  p90  +0.95%
+    adj drift next open -> close t+5   n=74   mean  -0.74%  median  -0.99%  t -1.40  share>0  43%  p10  -7.87%  p25  -2.70%  p75  +2.05%  p90  +4.66%
+    raw drift next open -> close t+5   n=74   mean  -1.21%  median  -0.97%  t -1.93  share>0  41%  p10  -7.19%  p25  -4.30%  p75  +2.18%  p90  +4.86%
+    adj drift next open -> close t+10  n=74   mean  -0.90%  median  -0.62%  t -1.20  share>0  46%  p10  -9.63%  p25  -4.82%  p75  +2.96%  p90  +5.75%
+    raw drift next open -> close t+10  n=74   mean  -1.28%  median  -0.94%  t -1.44  share>0  39%  p10 -11.07%  p25  -4.48%  p75  +2.65%  p90  +7.99%
+    adj drift next open -> close t+15  n=73   mean  -1.78%  median  -2.08%  t -2.37  share>0  36%  p10  -9.27%  p25  -5.21%  p75  +2.25%  p90  +5.20%
+    raw drift next open -> close t+15  n=73   mean  -2.00%  median  -2.53%  t -2.18  share>0  47%  p10 -11.69%  p25  -7.54%  p75  +3.33%  p90  +7.56%
+      Placebo (non-earnings jumps <= -4%), from the next open:
+    adj drift next open -> close t+10  n=90   mean  +0.83%  median  -0.20%  t +1.16  share>0  49%  p10  -6.47%  p25  -3.49%  p75  +5.23%  p90  +7.78%
+    raw drift next open -> close t+10  n=90   mean  +2.13%  median  +1.21%  t +2.84  share>0  54%  p10  -5.65%  p25  -2.64%  p75  +5.88%  p90 +10.00%
+    adj drift next open -> close t+15  n=90   mean  +0.66%  median  +0.17%  t +0.68  share>0  54%  p10  -9.54%  p25  -4.95%  p75  +6.52%  p90 +11.04%
+    raw drift next open -> close t+15  n=90   mean  +2.41%  median  +2.48%  t +2.25  share>0  58%  p10  -8.40%  p25  -3.22%  p75  +8.88%  p90 +11.80%
+      Decision arithmetic (earnings events):
+        h=10  E[adj drift] -0.90% vs redeploy cost -1.0%  -> expected edge of selling+redeploying = -0.10% (selling wins ex post in 49% of cases)
+              E[raw drift] -1.28% vs cash cost -0.5%     -> expected edge of selling to cash       = +0.78% (selling wins ex post in 54% of cases)
+        h=15  E[adj drift] -1.78% vs redeploy cost -1.0%  -> expected edge of selling+redeploying = +0.78% (selling wins ex post in 58% of cases)
+              E[raw drift] -2.00% vs cash cost -0.5%     -> expected edge of selling to cash       = +1.50% (selling wins ex post in 53% of cases)
+      By size:
+    -4% to -7%: adj drift open->t+10   n=59   mean  +0.01%  median  +0.16%  t +0.02  share>0  51%  p10  -6.52%  p25  -3.50%  p75  +3.04%  p90  +5.53%
+    -4% to -7%: adj drift open->t+15   n=58   mean  -0.65%  median  -1.15%  t -0.81  share>0  43%  p10  -7.13%  p25  -4.05%  p75  +3.42%  p90  +6.63%
+    worse than -7%: adj drift open->t+10 n=15   mean  -4.48%  median  -4.85%  t -2.18  share>0  27%  p10 -13.22%  p25 -11.06%  p75  -0.17%  p90  +6.11%
+    worse than -7%: adj drift open->t+15 n=15   mean  -6.14%  median  -4.61%  t -4.10  share>0   7%  p10 -13.28%  p25 -10.80%  p75  -2.47%  p90  -0.54%
+      By pre-event 20-day trend:
+    20d uptrend before: adj open->t+10 n=36   mean  -0.62%  median  -0.88%  t -0.64  share>0  44%  p10  -6.32%  p25  -4.21%  p75  +3.01%  p90  +4.86%
+    20d uptrend before: adj open->t+15 n=36   mean  -1.78%  median  -2.55%  t -1.65  share>0  31%  p10  -7.69%  p25  -5.61%  p75  +1.50%  p90  +4.15%
+    20d downtrend before: adj open->t+10 n=38   mean  -1.16%  median  -0.56%  t -1.01  share>0  47%  p10 -11.01%  p25  -5.45%  p75  +2.83%  p90  +6.39%
+    20d downtrend before: adj open->t+15 n=37   mean  -1.78%  median  -1.61%  t -1.69  share>0  41%  p10 -10.15%  p25  -4.48%  p75  +3.12%  p90  +5.81%
+
+  (2) After a POSITIVE reaction better than +4%: buy next morning, hold 10-15 days, net of 1% round trip?
+      Events: n=98 (earnings), placebo n=163. Mean event-day ar +6.50%, mean raw +6.41%.
+    overnight gap (adj) close->next open n=98   mean  -0.05%  median  -0.08%  t -0.27  share>0  43%  p10  -0.93%  p25  -0.47%  p75  +0.28%  p90  +1.03%
+    adj drift next open -> close t+5   n=98   mean  +0.46%  median  -0.19%  t +0.83  share>0  48%  p10  -4.86%  p25  -3.19%  p75  +3.53%  p90  +6.64%
+    raw drift next open -> close t+5   n=98   mean  -0.24%  median  -0.48%  t -0.41  share>0  44%  p10  -6.67%  p25  -3.57%  p75  +2.63%  p90  +6.06%
+    adj drift next open -> close t+10  n=98   mean  +2.32%  median  +0.61%  t +2.71  share>0  57%  p10  -5.34%  p25  -2.46%  p75  +6.10%  p90 +10.72%
+    raw drift next open -> close t+10  n=98   mean  +1.13%  median  +0.76%  t +1.25  share>0  52%  p10  -9.09%  p25  -3.46%  p75  +5.44%  p90 +10.15%
+    adj drift next open -> close t+15  n=98   mean  +2.11%  median  +1.82%  t +2.26  share>0  59%  p10  -8.25%  p25  -4.43%  p75  +5.49%  p90 +15.11%
+    raw drift next open -> close t+15  n=98   mean  +0.97%  median  +0.88%  t +0.98  share>0  51%  p10  -9.65%  p25  -4.65%  p75  +5.24%  p90 +13.73%
+      Placebo (non-earnings jumps >= +4%), from the next open:
+    adj drift next open -> close t+10  n=163  mean  +0.06%  median  -0.22%  t +0.11  share>0  48%  p10  -8.07%  p25  -3.84%  p75  +2.97%  p90  +8.89%
+    raw drift next open -> close t+10  n=163  mean  +0.82%  median  +0.86%  t +1.37  share>0  55%  p10  -8.48%  p25  -3.51%  p75  +4.07%  p90  +9.98%
+    adj drift next open -> close t+15  n=163  mean  -0.29%  median  -1.50%  t -0.38  share>0  37%  p10 -11.48%  p25  -5.25%  p75  +3.65%  p90 +11.23%
+    raw drift next open -> close t+15  n=163  mean  +0.90%  median  +0.00%  t +1.04  share>0  47%  p10 -10.09%  p25  -5.01%  p75  +6.02%  p90 +12.56%
+      Decision arithmetic (earnings events, buy at next open, sell at close t+h, 1% round trip):
+        h=10  E[raw] +1.13% - 1.0% cost = +0.13% net; median net -0.24%; P(raw > +1%) = 48%; E[adj] +2.32% -> +1.32% net vs holding the market
+        h=15  E[raw] +0.97% - 1.0% cost = -0.03% net; median net -0.12%; P(raw > +1%) = 49%; E[adj] +2.11% -> +1.11% net vs holding the market
+      By size:
+    +4% to +7%: raw open->t+10         n=70   mean  +1.07%  median  +0.48%  t +1.07  share>0  51%  p10  -6.77%  p25  -3.19%  p75  +3.64%  p90  +8.81%
+    +4% to +7%: raw open->t+15         n=70   mean  +1.09%  median  +0.88%  t +0.96  share>0  51%  p10  -9.41%  p25  -4.43%  p75  +4.61%  p90 +10.60%
+    better than +7%: raw open->t+10    n=28   mean  +1.30%  median  +2.87%  t +0.65  share>0  54%  p10 -10.13%  p25  -5.47%  p75  +6.79%  p90 +11.35%
+    better than +7%: raw open->t+15    n=28   mean  +0.68%  median  +1.00%  t +0.33  share>0  50%  p10 -10.65%  p25  -6.73%  p75  +7.42%  p90 +14.54%
+      By pre-event 20-day trend:
+    20d uptrend before: raw open->t+10 n=51   mean  +2.09%  median  +0.86%  t +1.41  share>0  55%  p10  -6.72%  p25  -3.44%  p75  +5.39%  p90 +11.11%
+    20d uptrend before: raw open->t+15 n=51   mean  +1.65%  median  +2.00%  t +1.03  share>0  55%  p10  -9.63%  p25  -5.85%  p75  +6.05%  p90 +15.28%
+    20d downtrend before: raw open->t+10 n=47   mean  +0.10%  median  +0.00%  t +0.10  share>0  49%  p10  -9.69%  p25  -3.43%  p75  +5.07%  p90  +9.25%
+    20d downtrend before: raw open->t+15 n=47   mean  +0.24%  median  +0.00%  t +0.21  share>0  47%  p10  -9.39%  p25  -4.59%  p75  +4.11%  p90 +10.89%
+      Delayed entry (positive reactions pull back for ~3 days first): buy at the CLOSE of t+3 instead of the next open:
+    raw close t+3 -> close t+10        n=98   mean  +2.20%  median  +0.95%  t +2.38  share>0  54%  p10  -6.93%  p25  -1.58%  p75  +5.20%  p90  +9.31%
+    adj close t+3 -> close t+10        n=98   mean  +2.92%  median  +1.49%  t +3.31  share>0  66%  p10  -4.19%  p25  -0.55%  p75  +4.90%  p90  +9.66%
+        h=10  net of 1% cost: raw +1.20% (median -0.05%), P(raw > +1%) = 49%
+    raw close t+3 -> close t+15        n=98   mean  +2.02%  median  +0.51%  t +2.07  share>0  52%  p10  -6.53%  p25  -3.40%  p75  +6.11%  p90 +12.07%
+    adj close t+3 -> close t+15        n=98   mean  +2.67%  median  +1.82%  t +2.87  share>0  64%  p10  -5.97%  p25  -2.15%  p75  +5.27%  p90 +12.21%
+        h=15  net of 1% cost: raw +1.02% (median -0.49%), P(raw > +1%) = 47%
+
+  (3) Does a 20-day uptrend before the event change the drift?  (uptrend = close(t-1) > close(t-21), raw price)
+      Market-adjusted drift from the event close, |ar| >= 2%:
+  POS reaction, prior 20d uptrend (mean pre20 +9.3%)
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.30    -0.62    +0.72    +2.09    +1.82
+    median %          -0.22    -0.67    +0.28    +0.87    +0.22
+    t-stat            -1.40    -2.00    +1.23    +2.26    +1.76
+    t (clustered)     -2.82    -2.20    +1.22    +1.97    +1.86
+    hit % (>0)           38       43       51       56       51
+    n                    77       77       77       77       77
+
+  POS reaction, prior 20d downtrend (mean pre20 -7.1%)
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.04    -0.16    +0.06    +0.53    +0.12
+    median %          +0.24    -0.11    +0.28    -0.40    +0.29
+    t-stat            -0.16    -0.38    +0.11    +0.79    +0.16
+    t (clustered)     -0.14    -0.29    +0.06    +0.61    +0.14
+    hit % (>0)           58       49       54       46       53
+    n                    72       72       72       72       70
+
+  NEG reaction, prior 20d uptrend (mean pre20 +8.7%)
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.30    -0.64    -0.50    -0.83    -1.43
+    median %          -0.30    -1.09    -0.58    -0.93    -1.45
+    t-stat            -1.38    -1.73    -1.32    -1.49    -2.13
+    t (clustered)     -0.75    -1.11    -0.80    -1.27    -1.44
+    hit % (>0)           44       36       39       39       36
+    n                    70       70       70       70       70
+
+  NEG reaction, prior 20d downtrend (mean pre20 -6.2%)
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.31    -0.43    -0.73    -0.92    -0.95
+    median %          +0.06    -0.52    -0.67    -1.00    -0.59
+    t-stat            -0.92    -0.88    -1.17    -1.17    -1.25
+    t (clustered)     -1.00    -1.17    -1.63    -1.09    -1.04
+    hit % (>0)           53       40       39       40       43
+    n                    62       62       62       62       61
+
+      Same with |ar| >= 4%, from the next open (o{h}):
+  POS >=4%, prior 20d uptrend
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.40    -0.79    +0.78    +3.04    +2.96
+    median %          -0.56    -1.05    -0.46    +1.39    +1.60
+    t-stat            -1.38    -1.92    +0.90    +2.15    +1.90
+    t (clustered)     -1.63    -2.20    +0.89    +1.86    +2.06
+    hit % (>0)           37       37       43       61       59
+    n                    51       51       51       51       51
+
+  POS >=4%, prior 20d downtrend
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            +0.14    -0.18    +0.11    +1.55    +1.18
+    median %          +0.23    -0.48    +0.18    +0.42    +1.89
+    t-stat            +0.47    -0.33    +0.16    +1.67    +1.23
+    t (clustered)     +0.62    -0.33    +0.10    +1.97    +1.51
+    hit % (>0)           53       43       53       53       60
+    n                    47       47       47       47       47
+
+  NEG >=4%, prior 20d uptrend
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.10    -0.47    -0.17    -0.62    -1.78
+    median %          -0.49    -0.22    -0.63    -0.88    -2.55
+    t-stat            -0.24    -0.80    -0.27    -0.64    -1.65
+    t (clustered)     -0.58    -1.08    -0.30    -1.04    -2.44
+    hit % (>0)           39       44       44       44       31
+    n                    36       36       36       36       36
+
+  NEG >=4%, prior 20d downtrend
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.56    -1.07    -1.29    -1.16    -1.78
+    median %          -0.03    -1.40    -1.57    -0.56    -1.61
+    t-stat            -1.21    -1.68    -1.54    -1.01    -1.69
+    t (clustered)     -1.34    -2.42    -1.77    -0.76    -1.17
+    hit % (>0)           47       34       42       47       41
+    n                    38       38       38       38       37
+
+      Alternative trend definition = 20-day return relative to SET50 (pre20_adj), |ar| >= 2%, mean drift from the close:
+      sign  trend   n    d1      d3      d5      d10     d15
+      POS   up      58   -0.30   -0.65   +1.22   +2.93   +2.37
+      POS   down    91   -0.09   -0.24   -0.13   +0.32   +0.13
+      NEG   up      52   -0.24   -0.36   -0.18   -0.83   -1.43
+      NEG   down    80   -0.35   -0.66   -0.88   -0.90   -1.07
+      Tercile of prior 20-day raw return (|ar| >= 2%), mean drift from the close:
+      sign  tercile        n    pre20   d5      d10     d15     hit10
+      POS   weakest        50    -9.4    +0.00   +0.60   +0.11    46%
+      POS   middle         49    +0.5    -0.11   -0.01   -0.50    41%
+      POS   strongest      50   +12.9    +1.29   +3.39   +3.35    66%
+      NEG   weakest        44    -8.4    -0.87   -0.71   -1.13    43%
+      NEG   middle         44    +0.7    -0.35   -0.84   -0.99    36%
+      NEG   strongest      44   +12.7    -0.60   -1.06   -1.51    39%
+
+7. SENSITIVITY
+----------------------------------------------------------------------------------------------------
+  (a) Volume filter multiplier (events |ar| >= 2%, market-adjusted from the close):
+      mult  sign   n    d1      d5      d10     d15    t10   tcl10  hit10
+      1.0   POS   197   -0.13   +0.24   +0.96   +0.74  +2.03  +1.44   49%
+      1.0   NEG   176   -0.17   -0.19   -0.53   -0.65  -1.26  -0.88   40%
+      1.5   POS   149   -0.17   +0.40   +1.34   +1.01  +2.30  +2.15   51%
+      1.5   NEG   132   -0.31   -0.61   -0.87   -1.21  -1.85  -1.72   39%
+      2.0   POS   106   -0.09   +0.62   +1.85   +1.52  +2.48  +2.53   55%
+      2.0   NEG    85   -0.21   -0.65   -0.89   -1.41  -1.38  -1.23   42%
+
+  (b) Wide windows (general 02-05..03-10 / 04-24..05-22 / 07-24..08-22 / 10-24..11-22; banks 01-12..01-28 etc.), same filter:
+      kept events 327 (vs 300 with the spec windows); |ar|>=2%: 316 (vs 281).
+  wide windows, POS (|ar| >= 2%), from the close
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            +0.15    +0.12    +0.46    +0.59    +0.22
+    median %          -0.06    +0.09    +0.10    -0.11    -0.14
+    t-stat            +0.84    +0.49    +1.37    +1.23    +0.40
+    t (clustered)     +0.90    +0.39    +0.87    +0.85    +0.32
+    hit % (>0)           48       51       51       49       48
+    n                   184      184      184      184      182
+
+  wide windows, NEG (|ar| >= 2%), from the close
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.40    -0.72    -0.81    -1.05    -1.31
+    median %          -0.03    -0.64    -0.50    -1.01    -1.51
+    t-stat            -2.01    -2.60    -2.40    -2.21    -2.52
+    t (clustered)     -2.37    -3.36    -4.91    -2.51    -2.85
+    hit % (>0)           48       39       43       41       39
+    n                   132      132      132      132      131
+
+      Wide windows, |ar| >= 4%, from the next open:
+    NEG <= -4%: adj open->t+10         n=81   mean  -0.69%  median  -0.55%  t -0.97  share>0  48%  p10  -9.52%  p25  -4.85%  p75  +3.11%  p90  +5.89%
+    NEG <= -4%: raw open->t+10         n=81   mean  -0.75%  median  -0.45%  t -0.90  share>0  43%  p10 -10.29%  p25  -3.95%  p75  +3.33%  p90  +7.41%
+    NEG <= -4%: adj open->t+15         n=80   mean  -1.12%  median  -2.08%  t -1.49  share>0  39%  p10  -8.96%  p25  -4.52%  p75  +3.53%  p90  +6.81%
+    NEG <= -4%: raw open->t+15         n=80   mean  -1.26%  median  -0.89%  t -1.44  share>0  46%  p10 -10.01%  p25  -6.62%  p75  +3.49%  p90  +8.50%
+    POS >= +4%: adj open->t+10         n=128  mean  +1.08%  median  +0.31%  t +1.71  share>0  52%  p10  -6.52%  p25  -3.26%  p75  +4.52%  p90  +9.47%
+    POS >= +4%: raw open->t+10         n=128  mean  +0.45%  median  -0.21%  t +0.69  share>0  48%  p10  -7.78%  p25  -3.76%  p75  +3.96%  p90  +9.11%
+    POS >= +4%: adj open->t+15         n=128  mean  +0.64%  median  +0.68%  t +0.91  share>0  55%  p10  -9.20%  p25  -4.52%  p75  +4.68%  p90  +9.00%
+    POS >= +4%: raw open->t+15         n=128  mean  +0.09%  median  +0.00%  t +0.12  share>0  48%  p10  -9.59%  p25  -5.24%  p75  +3.90%  p90 +11.02%
+
+  (d) Dividend contamination: events on a known XD date (research/data/set50_ff_beta_xd.csv, last XD per stock) plus all NEGATIVE
+      events in the April bank window (SCB/TISCO/TTB/BBL/TCAP go XD in mid/late April) are treated as suspected XD days:
+      SCB 2024-04-17 (-5.9%), TCAP 2024-04-18 (-2.4%), BBL 2024-04-23 (-3.4%), TISCO 2024-04-24 (-5.1%), SCB 2025-04-16 (-7.0%), TTB 2025-04-18 (-4.4%), KKP 2025-04-21 (-8.7%), TISCO 2025-04-25 (-4.7%), TCAP 2026-04-16 (-2.8%), TTB 2026-04-17 (-3.5%), SCB 2026-04-20 (-5.8%), BBL 2026-04-22 (-2.5%), SCGP 2026-08-04 (+5.1%, known XD)
+      Excluding them (13 events) -> NEG |ar|>=2% n=120:
+  NEG (|ar| >= 2%) excluding suspected XD days, from the close
+                        h=1      h=3      h=5     h=10     h=15
+    mean %            -0.34    -0.50    -0.55    -0.72    -1.09
+    median %          -0.02    -0.66    -0.64    -0.96    -1.38
+    t-stat            -1.62    -1.56    -1.45    -1.44    -2.05
+    t (clustered)     -1.41    -1.49    -1.75    -1.38    -1.68
+    hit % (>0)           49       38       40       40       39
+    n                   120      120      120      120      119
+      NEG <= -4% excluding suspected XD days, from the next open:
+    all <= -4%: adj open->t+10         n=67   mean  -0.53%  median  -0.55%  t -0.67  share>0  48%  p10  -9.58%  p25  -4.53%  p75  +3.04%  p90  +6.56%
+    all <= -4%: adj open->t+15         n=66   mean  -1.50%  median  -2.07%  t -1.90  share>0  36%  p10  -9.14%  p25  -5.06%  p75  +3.04%  p90  +5.95%
+    -4% to -7%: adj open->t+10         n=54   mean  +0.27%  median  +0.18%  t +0.34  share>0  52%  p10  -6.73%  p25  -2.79%  p75  +3.33%  p90  +5.75%
+    -4% to -7%: adj open->t+15         n=53   mean  -0.51%  median  -1.06%  t -0.59  share>0  43%  p10  -7.20%  p25  -3.93%  p75  +3.59%  p90  +6.64%
+    worse than -7%: adj open->t+10     n=13   mean  -3.87%  median  -4.85%  t -1.74  share>0  31%  p10 -11.35%  p25 -10.93%  p75  +0.22%  p90  +7.57%
+    worse than -7%: adj open->t+15     n=13   mean  -5.57%  median  -4.61%  t -3.61  share>0   8%  p10 -12.44%  p25 -10.26%  p75  -1.05%  p90  -0.46%
+
+  (e) Continuation rate: share of |ar|>=2% events whose 10-day drift has the SAME sign as the reaction:
+      earnings 56% (n=281) | placebo 48% (n=474) | wide-window earnings 53% (n=316)
+
+8. APPENDIX
+----------------------------------------------------------------------------------------------------
+  (a) Current season: Oct-2026 bank window (complete) and Nov-2026 general window (in progress, 11-02..11-06 only).
+      '*' = in holdings.csv on its last date. Drift columns = market-adjusted from the event close where data exist.
+      sym       date        ar%     raw%   vol x  kept   d1      d3      d5
+       TTB      2026-10-20   -5.22   -6.21    2.8  yes    -0.94   -1.35   -0.08
+       KKP      2026-10-20   +3.61   +2.62    3.4  yes    -2.76   +0.90   +0.15
+       TCAP     2026-10-15   +3.03   +3.12    1.4  no     -1.14   -3.69   -4.34
+      *SCB      2026-10-22   +2.30   +3.06    1.6  yes    -0.45   +1.40   +2.40
+      *KBANK    2026-10-15   +1.64   +1.73    0.7  no     +0.92   +2.13   +2.82
+      *BBL      2026-10-21   -1.03   -0.82    1.0  no     +0.62   +0.35   +3.41
+      *TISCO    2026-10-22   -0.76   +0.00    0.5  no     -1.11   -0.18   +0.94
+       PTTGC    2026-11-05   -8.22   -8.38    2.9  yes    -0.38       -       -   (provisional)
+       TOP      2026-11-05   -7.28   -7.44    2.1  yes    +1.62       -       -   (provisional)
+       GPSC     2026-11-05   +7.23   +7.07    3.5  yes    +1.59       -       -   (provisional)
+       MTC      2026-11-05   +6.09   +5.93    4.8  yes    +2.06       -       -   (provisional)
+       IVL      2026-11-05   -5.51   -5.67    3.3  yes    -0.94       -       -   (provisional)
+       CPALL    2026-11-05   +5.27   +5.11    2.9  yes    +0.44       -       -   (provisional)
+       PTTEP    2026-11-05   -5.17   -5.33    2.2  yes    +2.41       -       -   (provisional)
+       CCET     2026-11-04   +4.67   +5.19    1.5  no     -4.16       -       -   (provisional)
+       CRC      2026-11-05   -4.49   -4.65    1.1  no     +2.88       -       -   (provisional)
+      *MINT     2026-11-05   +4.02   +3.86    2.1  yes    +1.13       -       -   (provisional)
+       DELTA    2026-11-05   -3.94   -4.10    1.0  no     -3.29       -       -   (provisional)
+       AWC      2026-11-05   +3.91   +3.75    1.5  no     -1.55       -       -   (provisional)
+       TIDLOR   2026-11-05   +3.82   +3.66    3.0  yes    +1.47       -       -   (provisional)
+       BCP      2026-11-05   -3.71   -3.87    0.8  no     +1.49       -       -   (provisional)
+       BJC      2026-11-02   +3.47   +2.54    1.3  no     -1.61   +0.50       -   (provisional)
+      *EGCO     2026-11-04   +3.34   +3.86    1.8  yes    +0.90       -       -   (provisional)
+       COM7     2026-11-02   +3.24   +2.31    1.0  no     +0.11   -1.00       -   (provisional)
+       TU       2026-11-03   +3.21   +2.34    2.4  yes    +0.24   +0.94       -   (provisional)
+       THAI     2026-11-05   +3.07   +2.91    1.5  no     -0.77       -       -   (provisional)
+       OR       2026-11-06   +2.86   +0.79    2.3  yes        -       -       -   (provisional)
+      *GULF     2026-11-05   +2.62   +2.46    2.7  yes    +0.06       -       -   (provisional)
+      *CPN      2026-11-02   +2.50   +1.57    1.1  no     +0.86   +2.82       -   (provisional)
+       TRUE     2026-11-05   +2.47   +2.31    1.2  no     -0.95       -       -   (provisional)
+       HMPRO    2026-11-03   +2.45   +1.59    0.6  no     +0.26   -1.42       -   (provisional)
+       PTT      2026-11-05   -2.34   -2.50    1.2  no     +0.14       -       -   (provisional)
+       OSP      2026-11-05   +2.32   +2.16    1.3  no     +1.53       -       -   (provisional)
+       KTC      2026-11-05   +2.29   +2.13    1.6  yes    -0.72       -       -   (provisional)
+       TFG      2026-11-04   +2.14   +2.66    1.8  yes    +1.20       -       -   (provisional)
+       CPF      2026-11-04   +2.01   +2.54    1.3  no     +1.15       -       -   (provisional)
+       WHA      2026-11-04   +1.99   +2.51    1.1  no     +1.79       -       -   (provisional)
+      *BH       2026-11-05   +1.92   +1.76    1.2  no     -1.65       -       -   (provisional)
+       SCC      2026-11-02   -1.81   -2.75    0.6  no     -1.56   -1.51       -   (provisional)
+       SCGP     2026-11-03   +1.81   +0.94    1.2  no     +1.35   +0.77       -   (provisional)
+       RATCH    2026-11-03   -1.80   -2.67    1.1  no     +0.85   +1.02       -   (provisional)
+      *ADVANC   2026-11-03   +1.75   +0.89    1.3  no     -1.11   +1.12       -   (provisional)
+       BDMS     2026-11-05   +1.67   +1.52    1.5  yes    +1.07       -       -   (provisional)
+       BEM      2026-11-03   +1.67   +0.81    0.7  no     -1.32   +0.11       -   (provisional)
+       AOT      2026-11-05   +1.40   +1.24    0.8  no     -0.39       -       -   (provisional)
+       MRDIYT   2026-11-04   +1.25   +1.78    1.0  no     -1.00       -       -   (provisional)
+       LH       2026-11-06   +0.93   -1.13    0.7  no         -       -       -   (provisional)
+      Note: PTTGC/TOP/IVL/PTTEP/PTT all fell 2-8% on 2026-11-05 with GPSC +7% - a same-day energy/petchem cluster looks like a sector
+      shock on top of (or instead of) results; the per-stock drift statistics above assume stock-specific news.
+
+  (b) Detected event per stock and window (spec windows): mm-dd(ar%, volume x); 'x' = failed the volume filter; '*' = current holding.
+  *ADVANC  2024Q4:03-01(+2.8,1.6x) 2024Q1:05-02(+5.1,3.1x) 2024Q2:08-05(+3.5,2.9x) 2024Q3:11-07(+3.7,1.9x) 2025Q4:02-20(-2.4,1.5x)x 2025Q1:05-16(-2.5,2.4x) 2025Q2:08-01(+1.2,0.8x)x 2025Q3:11-05(+3.5,2.1x) 2026Q4:02-27(-5.3,1.9x) 2026Q1:05-15(+1.7,0.6x)x 2026Q2:08-03(-1.5,1.2x)x 2026Q3:11-03(+1.8,1.3x)x
+   AOT     2024Q4:03-01(+3.4,1.6x) 2024Q1:05-16(-2.2,1.1x)x 2024Q2:08-13(-1.4,0.9x)x 2024Q3:11-14(-2.0,1.7x) 2025Q4:02-17(-5.8,6.5x) 2025Q1:05-15(-4.7,4.1x) 2025Q2:08-14(-2.6,1.1x)x 2025Q3:11-07(+2.6,1.0x)x 2026Q4:02-23(-5.1,2.6x) 2026Q1:05-08(-2.4,0.9x)x 2026Q2:08-14(+2.8,2.1x) 2026Q3:11-05(+1.4,0.8x)x
+   AWC     2024Q4:02-16(-2.6,1.1x)x 2024Q1:05-09(-3.0,0.7x)x 2024Q2:08-09(-5.8,1.9x) 2024Q3:11-06(-2.4,1.1x)x 2025Q4:02-28(-4.7,2.9x) 2025Q1:05-13(+6.9,2.3x) 2025Q2:08-06(+7.6,2.4x) 2025Q3:11-04(-2.9,0.7x)x 2026Q4:02-20(-7.1,3.0x) 2026Q1:05-13(-2.3,0.6x)x 2026Q2:08-13(+4.8,1.3x)x 2026Q3:11-05(+3.9,1.5x)x
+  *BBL     2024Q4:01-24(-2.2,1.0x)x 2024Q1:04-23(-3.4,1.8x) 2024Q2:07-16(+3.1,1.5x)x 2024Q3:10-16(-3.4,1.6x) 2025Q4:01-22(+2.5,4.4x) 2025Q1:04-23(-5.4,1.1x)x 2025Q2:07-17(-3.2,1.0x)x 2025Q3:10-15(+1.7,3.2x) 2026Q4:01-21(-7.2,8.5x) 2026Q1:04-22(-2.5,2.9x) 2026Q2:07-22(-5.5,4.3x) 2026Q3:10-21(-1.0,1.0x)x
+   BCP     2024Q4:03-04(+5.0,1.7x) 2024Q1:05-02(-3.2,1.6x) 2024Q2:08-01(+6.2,2.5x) 2024Q3:11-15(-3.6,2.6x) 2025Q4:02-24(+5.1,2.5x) 2025Q1:05-07(+3.2,0.5x)x 2025Q2:08-14(-3.3,1.0x)x 2025Q3:11-17(+3.4,2.9x) 2026Q4:02-26(-2.3,0.9x)x 2026Q1:05-06(-4.9,0.8x)x 2026Q2:08-17(-4.4,1.1x)x 2026Q3:11-05(-3.7,0.8x)x
+   BDMS    2024Q4:02-22(+4.6,3.6x) 2024Q1:05-15(-1.3,1.2x)x 2024Q2:08-05(+3.6,1.6x) 2024Q3:11-13(+4.3,2.1x) 2025Q4:02-27(+6.8,3.1x) 2025Q1:05-08(-0.7,0.8x)x 2025Q2:08-14(-4.1,2.5x) 2025Q3:11-13(+4.5,3.7x) 2026Q4:02-23(-2.5,1.2x)x 2026Q1:05-06(-2.1,1.4x)x 2026Q2:08-03(+2.2,1.0x)x 2026Q3:11-05(+1.7,1.5x)
+   BEM     2024Q4:02-27(+3.1,2.2x) 2024Q1:05-15(-2.7,2.5x) 2024Q2:08-09(+2.2,1.4x)x 2024Q3:11-05(-2.2,0.4x)x 2025Q4:02-27(+6.1,3.6x) 2025Q1:05-14(-3.7,4.2x) 2025Q2:08-13(-2.4,0.6x)x 2025Q3:11-04(+5.7,3.3x) 2026Q4:02-17(+4.8,2.5x) 2026Q1:05-15(-1.6,1.0x)x 2026Q2:08-17(+2.7,0.8x)x 2026Q3:11-03(+1.7,0.7x)x
+  *BH      2024Q4:02-28(-2.5,2.6x) 2024Q1:05-03(+2.7,1.3x)x 2024Q2:08-08(-3.3,4.2x) 2024Q3:11-07(-9.1,9.7x) 2025Q4:02-17(+6.7,1.6x) 2025Q1:05-08(-2.0,1.7x) 2025Q2:08-05(+7.5,2.7x) 2025Q3:11-05(+2.8,1.7x) 2026Q4:03-02(-9.2,2.9x) 2026Q1:05-06(-1.6,0.9x)x 2026Q2:08-14(+3.1,2.5x) 2026Q3:11-05(+1.9,1.2x)x
+   BJC     2024Q4:02-28(+6.9,1.2x)x 2024Q1:05-15(-8.4,5.2x) 2024Q2:08-13(+3.5,0.9x)x 2024Q3:11-11(-3.7,0.9x)x 2025Q4:02-17(+5.9,1.1x)x 2025Q1:05-15(+2.8,1.1x)x 2025Q2:08-13(-3.6,1.3x)x 2025Q3:11-11(-4.9,2.3x) 2026Q4:02-23(-2.8,1.5x) 2026Q1:05-06(+2.7,1.5x)x 2026Q2:08-14(-3.9,1.6x) 2026Q3:11-02(+3.5,1.3x)x
+   CCET    2024Q4:02-27(+14.2,1.7x) 2024Q1:05-15(+22.2,42.6x) 2024Q2:08-07(+6.9,1.3x)x 2024Q3:11-07(+22.4,4.3x) 2025Q4:02-28(-10.2,2.3x) 2025Q1:05-08(+9.8,2.9x) 2025Q2:08-14(-5.7,0.8x)x 2025Q3:11-13(-4.9,0.6x)x 2026Q4:02-25(+8.1,3.7x) 2026Q1:05-14(+4.9,2.0x) 2026Q2:08-17(+4.3,4.2x) 2026Q3:11-04(+4.7,1.5x)x
+   COM7    2024Q4:02-23(-6.8,5.8x) 2024Q1:05-02(+4.2,2.3x) 2024Q2:08-15(+9.1,2.8x) 2024Q3:11-13(+5.3,1.7x) 2025Q4:02-25(+4.3,3.5x) 2025Q1:05-15(+2.9,1.2x)x 2025Q2:08-13(+5.4,2.2x) 2025Q3:11-13(-5.4,2.5x) 2026Q4:02-25(-4.0,2.4x) 2026Q1:05-13(-3.1,2.1x) 2026Q2:08-17(+4.3,1.2x)x 2026Q3:11-02(+3.2,1.0x)x
+   CPALL   2024Q4:02-20(+3.1,1.9x) 2024Q1:05-16(-3.5,1.4x)x 2024Q2:08-14(-4.2,5.1x) 2024Q3:11-14(+2.5,1.6x) 2025Q4:02-26(+8.0,2.1x) 2025Q1:05-15(+3.4,1.5x) 2025Q2:08-01(-3.0,1.6x) 2025Q3:11-13(+2.6,1.6x) 2026Q4:02-20(-3.3,1.7x) 2026Q1:05-14(+5.0,3.8x) 2026Q2:08-14(-3.1,1.2x)x 2026Q3:11-05(+5.3,2.9x)
+   CPF     2024Q4:02-28(+4.2,2.6x) 2024Q1:05-14(+6.4,5.4x) 2024Q2:08-01(-3.9,3.9x) 2024Q3:11-06(-2.0,0.6x)x 2025Q4:02-17(+6.5,2.0x) 2025Q1:05-07(-3.1,0.9x)x 2025Q2:08-01(+4.9,1.9x) 2025Q3:11-11(+4.2,0.8x)x 2026Q4:03-05(-3.5,2.6x) 2026Q1:05-08(-2.2,0.8x)x 2026Q2:08-05(-3.1,0.9x)x 2026Q3:11-04(+2.0,1.3x)x
+  *CPN     2024Q4:03-01(+2.6,0.9x)x 2024Q1:05-03(-1.4,0.7x)x 2024Q2:08-16(+4.6,1.8x) 2024Q3:11-12(-3.8,1.3x)x 2025Q4:02-17(+7.8,1.8x) 2025Q1:05-06(+2.4,1.0x)x 2025Q2:08-14(+4.0,1.2x)x 2025Q3:11-17(+4.4,1.7x) 2026Q4:02-23(+2.6,1.1x)x 2026Q1:05-07(+2.7,2.8x) 2026Q2:08-10(-2.0,1.0x)x 2026Q3:11-02(+2.5,1.1x)x
+   CRC     2024Q4:02-29(+2.9,1.0x)x 2024Q1:05-02(-6.2,4.5x) 2024Q2:08-16(+5.1,1.9x) 2024Q3:11-14(+6.6,3.6x) 2025Q4:03-03(-5.2,2.6x) 2025Q1:05-06(-7.1,2.4x) 2025Q2:08-06(+3.7,1.1x)x 2025Q3:11-12(-3.7,1.6x) 2026Q4:02-16(-3.2,1.2x)x 2026Q1:05-14(+5.5,5.2x) 2026Q2:08-17(+12.7,3.3x) 2026Q3:11-05(-4.5,1.1x)x
+   DELTA   2024Q4:02-28(-5.5,2.1x) 2024Q1:05-07(+3.7,1.6x) 2024Q2:08-05(-3.1,2.3x) 2024Q3:11-06(+5.5,2.5x) 2025Q4:02-17(-21.3,5.1x) 2025Q1:05-14(+6.0,0.8x)x 2025Q2:08-13(+5.5,1.4x)x 2025Q3:11-06(+3.3,0.6x)x 2026Q4:02-23(+6.2,1.6x) 2026Q1:05-13(+8.9,2.6x) 2026Q2:08-10(+6.3,1.9x) 2026Q3:11-05(-3.9,1.0x)x
+  *EGCO    2024Q4:02-29(-9.0,5.9x) 2024Q1:05-17(-2.2,1.8x) 2024Q2:08-14(+4.2,2.5x) 2024Q3:11-06(-2.1,0.8x)x 2025Q4:02-17(+3.2,1.2x)x 2025Q1:05-06(+2.4,0.9x)x 2025Q2:08-15(+3.0,1.9x) 2025Q3:11-12(+3.6,0.7x)x 2026Q4:02-25(-2.4,1.0x)x 2026Q1:05-14(-1.4,1.1x)x 2026Q2:08-14(-1.4,0.6x)x 2026Q3:11-04(+3.3,1.8x)
+   GPSC    2024Q4:02-19(+1.9,0.7x)x 2024Q1:05-13(-2.1,0.6x)x 2024Q2:08-13(-6.9,2.6x) 2024Q3:11-07(-5.1,1.3x)x 2025Q4:02-17(+7.6,1.5x) 2025Q1:05-08(+3.6,0.8x)x 2025Q2:08-07(+7.2,5.3x) 2025Q3:11-06(-6.3,2.0x) 2026Q4:03-02(-8.6,3.0x) 2026Q1:05-07(+7.1,3.0x) 2026Q2:08-14(-3.0,1.2x)x 2026Q3:11-05(+7.2,3.5x)
+  *GULF    2025Q1:05-07(+2.7,0.8x)x 2025Q2:08-01(-2.0,1.3x)x 2025Q3:11-05(+2.5,0.8x)x 2026Q4:02-24(+3.4,1.3x)x 2026Q1:05-06(+4.1,2.6x) 2026Q2:08-10(-1.3,0.5x)x 2026Q3:11-05(+2.6,2.7x)
+   HMPRO   2024Q4:02-28(+3.7,1.8x) 2024Q1:05-09(-1.7,1.5x)x 2024Q2:08-05(-3.6,3.0x) 2024Q3:11-13(-2.1,0.5x)x 2025Q4:02-17(+4.6,1.4x)x 2025Q1:05-06(-4.4,2.5x) 2025Q2:08-15(-2.4,0.9x)x 2025Q3:11-12(-3.7,2.9x) 2026Q4:02-20(-2.5,1.6x) 2026Q1:05-13(-1.4,1.6x) 2026Q2:08-03(+4.7,1.9x) 2026Q3:11-03(+2.5,0.6x)x
+   IVL     2024Q4:02-27(-5.7,4.1x) 2024Q1:05-13(+3.3,2.1x) 2024Q2:08-09(-7.2,1.3x)x 2024Q3:11-07(+4.6,1.3x)x 2025Q4:03-05(+6.3,2.0x) 2025Q1:05-09(+4.4,3.2x) 2025Q2:08-06(+4.4,2.0x) 2025Q3:11-12(-5.1,2.3x) 2026Q4:03-02(-4.7,1.7x) 2026Q1:05-07(-6.1,1.5x) 2026Q2:08-13(-2.2,1.3x)x 2026Q3:11-05(-5.5,3.3x)
+  *KBANK   2024Q4:01-19(-3.3,3.3x) 2024Q1:04-18(+1.4,1.8x) 2024Q2:07-15(-2.6,1.1x)x 2024Q3:10-16(-3.2,1.2x)x 2025Q4:01-21(-1.8,2.1x) 2025Q1:04-18(-2.5,0.8x)x 2025Q2:07-17(-3.3,1.0x)x 2025Q3:10-21(+2.2,2.2x) 2026Q4:01-21(-2.9,3.5x) 2026Q1:04-22(+3.2,3.8x) 2026Q2:07-24(+2.1,1.3x)x 2026Q3:10-15(+1.6,0.7x)x
+   KKP     2024Q4:01-19(-1.6,0.8x)x 2024Q1:04-19(+2.7,1.3x)x 2024Q2:07-23(-5.9,10.3x) 2024Q3:10-22(+3.1,1.8x) 2025Q4:01-22(+2.6,2.6x) 2025Q1:04-21(-8.7,5.2x) 2025Q2:07-22(+5.8,4.4x) 2025Q3:10-20(+3.4,3.3x) 2026Q4:01-22(+1.8,1.8x) 2026Q1:04-20(+2.6,3.9x) 2026Q2:07-23(+7.4,2.2x) 2026Q3:10-20(+3.6,3.4x)
+   KTC     2024Q4:03-01(+2.6,1.6x) 2024Q1:05-08(-1.4,0.6x)x 2024Q2:08-05(+2.0,0.8x)x 2024Q3:11-06(-1.8,1.0x)x 2025Q4:02-17(+3.1,1.4x)x 2025Q1:05-14(-9.5,5.7x) 2025Q2:08-08(+2.6,0.9x)x 2025Q3:11-12(-4.9,1.2x)x 2026Q4:02-16(+6.9,3.1x) 2026Q1:05-13(-1.4,0.8x)x 2026Q2:08-11(-1.6,0.7x)x 2026Q3:11-05(+2.3,1.6x)
+   LH      2024Q4:03-05(-3.1,3.8x) 2024Q1:05-03(-4.6,1.4x)x 2024Q2:08-14(-5.1,2.5x) 2024Q3:11-04(-3.6,1.8x) 2025Q4:02-17(+6.3,1.6x) 2025Q1:05-02(-1.6,1.9x) 2025Q2:08-06(+3.1,2.1x) 2025Q3:11-13(-3.0,1.0x)x 2026Q4:03-02(-3.8,2.4x) 2026Q1:05-07(-1.8,1.6x) 2026Q2:08-14(-2.2,1.7x) 2026Q3:11-06(+0.9,0.7x)x
+  *MINT    2024Q4:02-23(+2.7,1.4x)x 2024Q1:05-02(-2.7,1.3x)x 2024Q2:08-06(-5.6,3.7x) 2024Q3:11-01(+2.0,0.7x)x 2025Q4:02-17(+5.0,1.0x)x 2025Q1:05-07(-4.1,2.5x) 2025Q2:08-01(-2.9,1.7x) 2025Q3:11-03(-2.5,1.1x)x 2026Q4:03-04(-5.9,4.8x) 2026Q1:05-12(+2.9,4.5x) 2026Q2:08-11(-1.4,0.7x)x 2026Q3:11-05(+4.0,2.1x)
+   MRDIYT  2025Q3:11-14(+12.4,n/a)x 2026Q4:03-04(+8.3,1.8x) 2026Q1:05-13(+6.2,10.6x) 2026Q2:08-10(-0.7,0.2x)x 2026Q3:11-04(+1.3,1.0x)x
+   MTC     2024Q4:02-21(+4.6,4.2x) 2024Q1:05-08(+3.0,3.1x) 2024Q2:08-16(+5.3,1.4x)x 2024Q3:11-13(+4.8,1.8x) 2025Q4:02-17(+8.5,1.5x)x 2025Q1:05-14(-3.9,1.2x)x 2025Q2:08-08(-3.0,1.6x) 2025Q3:11-12(-5.8,2.9x) 2026Q4:03-02(-4.1,2.0x) 2026Q1:05-05(-2.6,1.3x)x 2026Q2:08-13(-2.1,0.8x)x 2026Q3:11-05(+6.1,4.8x)
+   OR      2024Q4:02-28(+2.6,1.0x)x 2024Q1:05-09(-1.9,2.6x) 2024Q2:08-09(-5.9,2.9x) 2024Q3:11-08(-2.7,1.9x) 2025Q4:03-03(+6.0,0.8x)x 2025Q1:05-13(-5.0,1.6x) 2025Q2:08-14(+5.0,3.2x) 2025Q3:11-13(-2.4,0.9x)x 2026Q4:03-05(-5.3,2.5x) 2026Q1:05-11(+1.4,0.2x)x 2026Q2:08-07(-1.3,1.1x)x 2026Q3:11-06(+2.9,2.3x)
+   OSP     2024Q4:03-01(-5.1,4.3x) 2024Q1:05-02(-2.0,0.9x)x 2024Q2:08-15(-4.9,1.8x) 2024Q3:11-14(+6.1,2.5x) 2025Q4:02-28(+5.3,1.1x)x 2025Q1:05-15(+3.3,2.2x) 2025Q2:08-06(+2.3,1.2x)x 2025Q3:11-10(+4.3,2.0x) 2026Q4:02-26(-4.7,2.7x) 2026Q1:05-07(-2.4,2.0x) 2026Q2:08-17(+2.0,3.0x) 2026Q3:11-05(+2.3,1.3x)x
+   PTT     2024Q4:02-29(-2.9,2.4x) 2024Q1:05-17(-1.2,0.3x)x 2024Q2:08-13(+3.0,3.6x) 2024Q3:11-13(-1.3,0.7x)x 2025Q4:02-17(+3.0,1.5x)x 2025Q1:05-15(+1.2,1.3x)x 2025Q2:08-04(-2.0,1.6x) 2025Q3:11-14(+1.4,0.5x)x 2026Q4:03-05(-5.5,2.1x) 2026Q1:05-06(-4.3,1.7x) 2026Q2:08-11(+2.2,1.0x)x 2026Q3:11-05(-2.3,1.2x)x
+   PTTEP   2024Q4:02-19(-2.9,1.1x)x 2024Q1:05-02(-3.5,2.0x) 2024Q2:08-01(+2.6,1.5x) 2024Q3:11-15(+3.0,0.6x)x 2025Q4:02-25(-5.6,1.9x) 2025Q1:05-07(+2.9,2.6x) 2025Q2:08-13(-2.3,1.8x) 2025Q3:11-14(+1.4,0.8x)x 2026Q4:03-02(+7.6,3.2x) 2026Q1:05-06(-5.7,0.9x)x 2026Q2:08-14(-2.9,0.6x)x 2026Q3:11-05(-5.2,2.2x)
+   PTTGC   2024Q4:02-21(+3.6,2.7x) 2024Q1:05-17(+3.7,2.0x) 2024Q2:08-02(-5.7,1.8x) 2024Q3:11-07(+5.4,1.6x) 2025Q4:03-05(+6.8,4.3x) 2025Q1:05-07(+7.0,1.8x) 2025Q2:08-14(-3.0,1.4x)x 2025Q3:11-04(-7.1,2.2x) 2026Q4:02-25(+4.0,2.0x) 2026Q1:05-07(-4.1,1.2x)x 2026Q2:08-14(-3.3,0.7x)x 2026Q3:11-05(-8.2,2.9x)
+   RATCH   2024Q4:02-28(+1.8,1.1x)x 2024Q1:05-07(-1.5,1.3x)x 2024Q2:08-15(+4.5,2.5x) 2024Q3:11-06(-3.9,1.6x) 2025Q4:02-17(+4.9,1.4x)x 2025Q1:05-06(+1.9,1.6x) 2025Q2:08-13(-2.4,0.8x)x 2025Q3:11-06(+3.3,1.2x)x 2026Q4:03-02(+3.2,2.5x) 2026Q1:05-06(+1.8,1.7x) 2026Q2:08-14(-4.0,1.0x)x 2026Q3:11-03(-1.8,1.1x)x
+  *SCB     2024Q4:01-19(+1.9,1.9x) 2024Q1:04-17(-5.9,2.9x) 2024Q2:07-15(-3.1,4.1x) 2024Q3:10-21(+3.7,3.4x) 2025Q4:01-22(+0.9,2.3x) 2025Q1:04-16(-7.0,2.1x) 2025Q2:07-17(-3.5,0.8x)x 2025Q3:10-21(+1.9,3.1x) 2026Q4:01-21(-2.8,2.1x) 2026Q1:04-20(-5.8,3.0x) 2026Q2:07-21(-2.5,1.9x) 2026Q3:10-22(+2.3,1.6x)
+   SCC     2024Q4:03-05(-1.6,0.6x)x 2024Q1:05-07(-1.4,1.3x)x 2024Q2:08-16(+3.1,1.6x) 2024Q3:11-15(-3.1,2.1x) 2025Q4:03-05(+9.6,3.2x) 2025Q1:05-06(+5.6,2.3x) 2025Q2:08-04(+1.8,0.8x)x 2025Q3:11-05(-2.1,1.5x) 2026Q4:03-04(-6.5,4.2x) 2026Q1:05-05(-3.8,1.0x)x 2026Q2:08-04(+3.3,1.3x)x 2026Q3:11-02(-1.8,0.6x)x
+   SCGP    2024Q4:02-20(-6.1,3.2x) 2024Q1:05-17(+6.8,2.2x) 2024Q2:08-13(-5.8,3.7x) 2024Q3:11-07(-6.4,3.2x) 2025Q4:03-05(+7.1,1.4x)x 2025Q1:05-13(+9.5,2.5x) 2025Q2:08-13(-2.6,1.0x)x 2025Q3:11-14(-4.3,1.3x)x 2026Q4:03-02(-3.8,1.7x) 2026Q1:05-15(-5.5,1.5x) 2026Q2:08-04(+5.1,1.5x) 2026Q3:11-03(+1.8,1.2x)x
+   TCAP    2024Q4:01-22(+3.0,5.3x) 2024Q1:04-18(-2.4,4.9x) 2024Q2:07-25(+2.6,0.6x)x 2024Q3:10-24(+2.2,1.0x)x 2025Q4:01-24(-0.8,0.6x)x 2025Q1:04-18(-3.9,1.0x)x 2025Q2:07-22(+2.4,1.4x)x 2025Q3:10-22(-2.1,2.0x) 2026Q4:01-23(-1.5,1.7x) 2026Q1:04-16(-2.8,1.5x) 2026Q2:07-23(+4.0,2.4x) 2026Q3:10-15(+3.0,1.4x)x
+   TFG     2024Q4:02-21(-2.8,2.1x) 2024Q1:05-14(+4.8,9.3x) 2024Q2:08-05(-2.5,1.3x)x 2024Q3:11-13(+2.6,2.7x) 2025Q4:02-24(+11.2,3.9x) 2025Q1:05-16(-5.7,1.9x) 2025Q2:08-13(+7.1,2.7x) 2025Q3:11-17(-2.8,0.7x)x 2026Q4:03-02(+5.5,3.8x) 2026Q1:05-06(+8.1,0.9x)x 2026Q2:08-11(+3.4,2.2x) 2026Q3:11-04(+2.1,1.8x)
+   THAI    2025Q2:08-05(+13.1,n/a)x 2025Q3:11-17(-5.1,1.1x)x 2026Q4:02-18(+4.8,2.1x) 2026Q1:05-13(-2.2,0.3x)x 2026Q2:08-04(-3.4,17.9x) 2026Q3:11-05(+3.1,1.5x)x
+   TIDLOR  2025Q1:05-16(+0.6,n/a)x 2025Q2:08-13(+4.8,43.0x) 2025Q3:11-13(-3.6,1.4x)x 2026Q4:02-18(+3.9,1.8x) 2026Q1:05-05(-5.9,1.1x)x 2026Q2:08-07(+1.8,0.6x)x 2026Q3:11-05(+3.8,3.0x)
+  *TISCO   2024Q4:01-24(-1.9,2.8x) 2024Q1:04-24(-5.1,5.0x) 2024Q2:07-25(+1.7,1.7x) 2024Q3:10-17(-1.4,1.3x)x 2025Q4:01-22(-0.8,1.0x)x 2025Q1:04-25(-4.7,2.6x) 2025Q2:07-17(-3.4,2.6x) 2025Q3:10-15(+1.8,5.7x) 2026Q4:01-20(-1.6,1.3x)x 2026Q1:04-21(+0.8,1.2x)x 2026Q2:07-20(+2.7,1.2x)x 2026Q3:10-22(-0.8,0.5x)x
+   TOP     2024Q4:02-28(+4.6,4.2x) 2024Q1:05-09(+2.6,0.8x)x 2024Q2:08-13(+4.5,2.0x) 2024Q3:11-04(+4.7,1.2x)x 2025Q4:02-17(+9.9,1.9x) 2025Q1:05-07(+3.8,1.3x)x 2025Q2:08-14(-4.7,1.6x) 2025Q3:11-17(+5.3,2.2x) 2026Q4:02-27(+4.4,1.2x)x 2026Q1:05-12(-4.2,1.6x) 2026Q2:08-17(-5.8,0.8x)x 2026Q3:11-05(-7.3,2.1x)
+   TRUE    2024Q4:02-23(+11.0,3.7x) 2024Q1:05-02(+4.9,3.8x) 2024Q2:08-05(+5.3,4.4x) 2024Q3:11-08(-1.8,0.8x)x 2025Q4:02-24(-5.3,1.8x) 2025Q1:05-13(-4.8,2.5x) 2025Q2:08-04(+3.6,1.1x)x 2025Q3:11-06(+2.2,2.0x) 2026Q4:02-24(+3.5,0.8x)x 2026Q1:05-07(+3.9,2.9x) 2026Q2:08-03(-3.4,2.0x) 2026Q3:11-05(+2.5,1.2x)x
+   TTB     2024Q4:01-22(+7.5,10.8x) 2024Q1:04-19(+4.5,2.3x) 2024Q2:07-24(-3.1,1.2x)x 2024Q3:10-18(-3.0,1.7x) 2025Q4:01-22(+3.0,5.3x) 2025Q1:04-18(-4.4,1.9x) 2025Q2:07-17(-3.4,1.3x)x 2025Q3:10-21(+1.8,1.9x) 2026Q4:01-21(-2.4,1.8x) 2026Q1:04-17(-3.5,1.7x) 2026Q2:07-20(+8.0,3.2x) 2026Q3:10-20(-5.2,2.8x)
+   TU      2024Q4:02-20(-3.4,3.4x) 2024Q1:05-03(-1.3,1.4x)x 2024Q2:08-08(+3.3,2.2x) 2024Q3:11-07(-4.3,1.7x) 2025Q4:02-17(+4.8,1.8x) 2025Q1:05-06(-3.7,1.1x)x 2025Q2:08-01(+8.6,4.2x) 2025Q3:11-11(+4.1,5.2x) 2026Q4:03-05(-3.8,1.4x)x 2026Q1:05-08(-1.3,0.7x)x 2026Q2:08-03(+5.0,2.6x) 2026Q3:11-03(+3.2,2.4x)
+   WHA     2024Q4:02-22(-3.6,1.5x) 2024Q1:05-13(+4.9,3.1x) 2024Q2:08-09(+2.5,1.0x)x 2024Q3:11-11(-6.2,2.4x) 2025Q4:02-24(-18.6,9.9x) 2025Q1:05-13(+4.4,2.1x) 2025Q2:08-04(-2.9,1.1x)x 2025Q3:11-04(-3.5,1.2x)x 2026Q4:02-26(-5.3,1.6x) 2026Q1:05-06(+3.8,2.6x) 2026Q2:08-03(+2.1,1.2x)x 2026Q3:11-04(+2.0,1.1x)x

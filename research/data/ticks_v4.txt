@@ -1,0 +1,81 @@
+[INFO] Created new portfolio for 'Moo_Manow_v4'
+[Moo_Manow] 2026-09-08: targets ['BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'EGCO', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 0.00% limit 0.00% used 0% days_done 0 need_avg 0.53 rt_cushion 0 frozen [] defer_buy ['BH', 'EGCO', 'PTTEP', 'SCC'] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v4/Moo_Manow_v4_portfolios_transaction_summary.csv
+{'Date': '2026-09-09', 'Ret%': -0.81, 'Bench%': 0, 'Excess%': -0.81, 'MDD%': 0, 'BenchMDD%': 0, 'Expo': 0.56, 'Buys': 91, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 4.36, 'n': 8, 'sec': 11.0}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v4/Moo_Manow_v4_portfolio.json'
+[Moo_Manow] 2026-09-09: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 0.00% limit 0.00% used 0% days_done 1 need_avg 0.53 rt_cushion 0 frozen [] defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v4/Moo_Manow_v4_portfolios_transaction_summary.csv
+{'Date': '2026-09-10', 'Ret%': -0.749, 'Bench%': -0.116, 'Excess%': -0.633, 'MDD%': 0, 'BenchMDD%': 0.116, 'Expo': 0.711, 'Buys': 124, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.38, 'n': 12, 'sec': 11.7}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v4/Moo_Manow_v4_portfolio.json'
+[Moo_Manow] 2026-09-10: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 0.00% limit 0.17% used 0% days_done 2 need_avg 0.51 rt_cushion 0 frozen [] defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v4/Moo_Manow_v4_portfolios_transaction_summary.csv
+{'Date': '2026-09-11', 'Ret%': -1.505, 'Bench%': -0.782, 'Excess%': -0.723, 'MDD%': 0.76, 'BenchMDD%': 0.782, 'Expo': 0.76, 'Buys': 124, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.38, 'n': 12, 'sec': 17.1}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v4/Moo_Manow_v4_portfolio.json'
+[Moo_Manow] 2026-09-11: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 0.76% limit 1.17% used 65% days_done 3 need_avg 0.49 rt_cushion 0 frozen [] defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v4/Moo_Manow_v4_portfolios_transaction_summary.csv
+{'Date': '2026-09-14', 'Ret%': -1.251, 'Bench%': -1.172, 'Excess%': -0.08, 'MDD%': 0.76, 'BenchMDD%': 1.172, 'Expo': 0.785, 'Buys': 124, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.38, 'n': 12, 'sec': 17.4}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v4/Moo_Manow_v4_portfolio.json'
+[Moo_Manow] 2026-09-14: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 0.76% limit 1.76% used 43% days_done 4 need_avg 0.47 rt_cushion 0 frozen [] defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v4/Moo_Manow_v4_portfolios_transaction_summary.csv
+{'Date': '2026-09-15', 'Ret%': -1.236, 'Bench%': -1.256, 'Excess%': 0.02, 'MDD%': 0.76, 'BenchMDD%': 1.256, 'Expo': 0.801, 'Buys': 125, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.36, 'n': 12, 'sec': 18.8}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v4/Moo_Manow_v4_portfolio.json'
+[Moo_Manow] 2026-09-15: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 0.76% limit 1.88% used 40% days_done 5 need_avg 0.44 rt_cushion 0 frozen [] defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v4/Moo_Manow_v4_portfolios_transaction_summary.csv
+{'Date': '2026-09-16', 'Ret%': -2.294, 'Bench%': -2.373, 'Excess%': 0.078, 'MDD%': 1.56, 'BenchMDD%': 2.373, 'Expo': 0.811, 'Buys': 125, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.36, 'n': 12, 'sec': 21.4}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v4/Moo_Manow_v4_portfolio.json'
+[Moo_Manow] 2026-09-16: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 1.56% limit 3.56% used 44% days_done 6 need_avg 0.41 rt_cushion 0 frozen [] defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v4/Moo_Manow_v4_portfolios_transaction_summary.csv
+{'Date': '2026-09-17', 'Ret%': -1.803, 'Bench%': -1.227, 'Excess%': -0.576, 'MDD%': 1.56, 'BenchMDD%': 2.373, 'Expo': 0.818, 'Buys': 125, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.36, 'n': 12, 'sec': 15.1}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v4/Moo_Manow_v4_portfolio.json'
+[Moo_Manow] 2026-09-17: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 1.56% limit 3.56% used 44% days_done 7 need_avg 0.37 rt_cushion 0 frozen [] defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v4/Moo_Manow_v4_portfolios_transaction_summary.csv
+{'Date': '2026-09-18', 'Ret%': -1.925, 'Bench%': -1.228, 'Excess%': -0.697, 'MDD%': 1.56, 'BenchMDD%': 2.373, 'Expo': 0.824, 'Buys': 125, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.36, 'n': 12, 'sec': 13.7}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v4/Moo_Manow_v4_portfolio.json'
+[Moo_Manow] 2026-09-18: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 1.56% limit 3.56% used 44% days_done 8 need_avg 0.33 rt_cushion 0 frozen [] defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v4/Moo_Manow_v4_portfolios_transaction_summary.csv
+{'Date': '2026-09-21', 'Ret%': -1.331, 'Bench%': -0.499, 'Excess%': -0.833, 'MDD%': 1.56, 'BenchMDD%': 2.373, 'Expo': 0.826, 'Buys': 133, 'Sells': 3, 'RT': 7, 'EP': 2926.0, 'Cash': 1.52, 'n': 12, 'sec': 15.9}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v4/Moo_Manow_v4_portfolio.json'
+[Moo_Manow] 2026-09-21: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 1.56% limit 3.56% used 44% days_done 9 need_avg 0.29 rt_cushion 20479 frozen [] defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v4/Moo_Manow_v4_portfolios_transaction_summary.csv
+{'Date': '2026-09-22', 'Ret%': -1.047, 'Bench%': -0.227, 'Excess%': -0.82, 'MDD%': 1.56, 'BenchMDD%': 2.373, 'Expo': 0.828, 'Buys': 134, 'Sells': 3, 'RT': 7, 'EP': 2926.0, 'Cash': 1.51, 'n': 12, 'sec': 18.9}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v4/Moo_Manow_v4_portfolio.json'
+[Moo_Manow] 2026-09-22: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 1.56% limit 3.56% used 44% days_done 10 need_avg 0.23 rt_cushion 20479 frozen [] defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v4/Moo_Manow_v4_portfolios_transaction_summary.csv
+{'Date': '2026-09-23', 'Ret%': -1.056, 'Bench%': -0.042, 'Excess%': -1.015, 'MDD%': 1.56, 'BenchMDD%': 2.373, 'Expo': 0.83, 'Buys': 134, 'Sells': 3, 'RT': 7, 'EP': 2926.0, 'Cash': 1.51, 'n': 12, 'sec': 15.0}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v4/Moo_Manow_v4_portfolio.json'
+[Moo_Manow] 2026-09-23: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 1.56% limit 3.56% used 44% days_done 11 need_avg 0.16 rt_cushion 20479 frozen [] defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v4/Moo_Manow_v4_portfolios_transaction_summary.csv
+{'Date': '2026-09-24', 'Ret%': -1.127, 'Bench%': -0.526, 'Excess%': -0.601, 'MDD%': 1.56, 'BenchMDD%': 2.373, 'Expo': 0.831, 'Buys': 134, 'Sells': 3, 'RT': 7, 'EP': 2926.0, 'Cash': 1.51, 'n': 12, 'sec': 15.2}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v4/Moo_Manow_v4_portfolio.json'
+[Moo_Manow] 2026-09-24: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 1.56% limit 3.56% used 44% days_done 12 need_avg 0.08 rt_cushion 20479 frozen [] defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v4/Moo_Manow_v4_portfolios_transaction_summary.csv
+{'Date': '2026-09-25', 'Ret%': -1.281, 'Bench%': -0.577, 'Excess%': -0.704, 'MDD%': 1.56, 'BenchMDD%': 2.373, 'Expo': 0.833, 'Buys': 135, 'Sells': 3, 'RT': 7, 'EP': 2926.0, 'Cash': 1.41, 'n': 12, 'sec': 13.6}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v4/Moo_Manow_v4_portfolio.json'
+[Moo_Manow] 2026-09-25: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 1.56% limit 3.56% used 44% days_done 13 need_avg -0.03 rt_cushion 20479 frozen [] defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v4/Moo_Manow_v4_portfolios_transaction_summary.csv
+{'Date': '2026-09-28', 'Ret%': -1.545, 'Bench%': -0.769, 'Excess%': -0.776, 'MDD%': 1.56, 'BenchMDD%': 2.373, 'Expo': 0.835, 'Buys': 135, 'Sells': 3, 'RT': 7, 'EP': 2926.0, 'Cash': 1.41, 'n': 12, 'sec': 12.0}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v4/Moo_Manow_v4_portfolio.json'
+[Moo_Manow] 2026-09-28: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 1.56% limit 3.56% used 44% days_done 14 need_avg -0.18 rt_cushion 20479 frozen [] defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v4/Moo_Manow_v4_portfolios_transaction_summary.csv
+{'Date': '2026-09-29', 'Ret%': -2.355, 'Bench%': -1.625, 'Excess%': -0.73, 'MDD%': 1.62, 'BenchMDD%': 2.373, 'Expo': 0.837, 'Buys': 135, 'Sells': 3, 'RT': 7, 'EP': 2926.0, 'Cash': 1.41, 'n': 12, 'sec': 9.9}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v4/Moo_Manow_v4_portfolio.json'
+[Moo_Manow] 2026-09-29: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 1.62% limit 3.56% used 46% days_done 15 need_avg -0.39 rt_cushion 20479 frozen [] defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v4/Moo_Manow_v4_portfolios_transaction_summary.csv
+{'Date': '2026-09-30', 'Ret%': -4.62, 'Bench%': -4.099, 'Excess%': -0.521, 'MDD%': 3.9, 'BenchMDD%': 4.099, 'Expo': 0.838, 'Buys': 135, 'Sells': 3, 'RT': 7, 'EP': 2926.0, 'Cash': 1.41, 'n': 12, 'sec': 14.6}
+      Date   Ret%  Bench%  Excess%  MDD%  BenchMDD%  Expo  Buys  Sells  RT     EP  Cash  n  sec
+2026-09-09 -0.810   0.000   -0.810  0.00      0.000 0.560    91      0   0    0.0  4.36  8 11.0
+2026-09-10 -0.749  -0.116   -0.633  0.00      0.116 0.711   124      0   0    0.0  1.38 12 11.7
+2026-09-11 -1.505  -0.782   -0.723  0.76      0.782 0.760   124      0   0    0.0  1.38 12 17.1
+2026-09-14 -1.251  -1.172   -0.080  0.76      1.172 0.785   124      0   0    0.0  1.38 12 17.4
+2026-09-15 -1.236  -1.256    0.020  0.76      1.256 0.801   125      0   0    0.0  1.36 12 18.8
+2026-09-16 -2.294  -2.373    0.078  1.56      2.373 0.811   125      0   0    0.0  1.36 12 21.4
+2026-09-17 -1.803  -1.227   -0.576  1.56      2.373 0.818   125      0   0    0.0  1.36 12 15.1
+2026-09-18 -1.925  -1.228   -0.697  1.56      2.373 0.824   125      0   0    0.0  1.36 12 13.7
+2026-09-21 -1.331  -0.499   -0.833  1.56      2.373 0.826   133      3   7 2926.0  1.52 12 15.9
+2026-09-22 -1.047  -0.227   -0.820  1.56      2.373 0.828   134      3   7 2926.0  1.51 12 18.9
+2026-09-23 -1.056  -0.042   -1.015  1.56      2.373 0.830   134      3   7 2926.0  1.51 12 15.0
+2026-09-24 -1.127  -0.526   -0.601  1.56      2.373 0.831   134      3   7 2926.0  1.51 12 15.2
+2026-09-25 -1.281  -0.577   -0.704  1.56      2.373 0.833   135      3   7 2926.0  1.41 12 13.6
+2026-09-28 -1.545  -0.769   -0.776  1.56      2.373 0.835   135      3   7 2926.0  1.41 12 12.0
+2026-09-29 -2.355  -1.625   -0.730  1.62      2.373 0.837   135      3   7 2926.0  1.41 12  9.9
+2026-09-30 -4.620  -4.099   -0.521  3.90      4.099 0.838   135      3   7 2926.0  1.41 12 14.6

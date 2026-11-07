@@ -1,0 +1,165 @@
+scan4: W=15 first=2024-04-01 data 2023-09-21..2026-11-06 (758 rows, 48 symbols); divYield missing for ['BANPU'] -> filled with median 4.32
+tlb2_K10_ex18 (ref)                done 5.5s
+tlb2_K10_ex18_e100                 done 6.1s
+tlb2_K8_ex15                       done 5.3s
+volsurge_K10_ex18                  done 5.6s
+tlb2+0.5volsurge_K10_ex18          done 6.9s
+tlb2+1.0volsurge_K10_ex18          done 5.3s
+negvolsurge_K10_ex18               done 5.0s
+tlb2+0.5negvolsurge_K10_ex18       done 5.8s
+tlb2+1.0negvolsurge_K10_ex18       done 5.4s
+hi52_K10_ex18                      done 5.9s
+tlb2+0.5hi52_K10_ex18              done 7.4s
+tlb2+1.0hi52_K10_ex18              done 5.8s
+resmom60_K10_ex18                  done 5.8s
+tlb2+0.5resmom60_K10_ex18          done 5.3s
+tlb2+1.0resmom60_K10_ex18          done 5.5s
+resmom120_K10_ex18                 done 5.9s
+tlb2+0.5resmom120_K10_ex18         done 5.0s
+tlb2+1.0resmom120_K10_ex18         done 5.5s
+ivol_K10_ex18                      done 5.2s
+tlb2+0.5ivol_K10_ex18              done 5.7s
+tlb2+1.0ivol_K10_ex18              done 5.6s
+divy_K10_ex18                      done 6.4s
+tlb2+0.5divy_K10_ex18              done 5.5s
+tlb2+1.0divy_K10_ex18              done 5.1s
+negmaxret20_K10_ex18               done 5.0s
+tlb2+0.5negmaxret20_K10_ex18       done 4.5s
+tlb2+1.0negmaxret20_K10_ex18       done 5.2s
+
+=== W=15 ALL (starts from 2024-04-01)
+                        rule   n excess_mean excess_med p_excess_pos   q10  q90 pass_dd pass_expo expo   rt ep_pos  pdd  bdd ret_mean
+       tlb2+0.5divy_K10_ex18 614       -0.36      -0.28          46% -4.04 3.13     94%      100% 0.90 0.27     6% 1.66 2.43     0.20
+       tlb2+1.0divy_K10_ex18 614       -0.45      -0.43          44% -4.19 3.14     96%      100% 0.90 0.16     5% 1.64 2.43     0.11
+                tlb2_K8_ex15 614       -0.47      -0.49          44% -4.64 3.41     95%      100% 0.90 0.40     9% 1.59 2.43     0.09
+       tlb2+0.5ivol_K10_ex18 614       -0.50      -0.43          43% -4.19 2.86     96%      100% 0.90 0.37    10% 1.60 2.43     0.06
+          tlb2_K10_ex18_e100 614       -0.50      -0.44          44% -4.22 3.09     92%      100% 1.00 0.43     9% 1.69 2.43     0.06
+         tlb2_K10_ex18 (ref) 614       -0.50      -0.41          44% -4.14 3.11     95%      100% 0.90 0.43     9% 1.53 2.43     0.05
+       tlb2+1.0ivol_K10_ex18 614       -0.50      -0.47          42% -3.98 2.79     96%      100% 0.90 0.36     9% 1.60 2.43     0.05
+           resmom60_K10_ex18 614       -0.52      -0.45          41% -4.03 2.94     79%      100% 0.90 2.28     9% 2.55 2.43     0.04
+               ivol_K10_ex18 614       -0.55      -0.45          43% -3.92 2.80     94%      100% 0.90 0.34    11% 1.64 2.43     0.01
+       tlb2+0.5hi52_K10_ex18 614       -0.57      -0.46          44% -4.49 3.01     94%      100% 0.90 0.61     7% 1.68 2.43    -0.01
+   tlb2+0.5volsurge_K10_ex18 614       -0.57      -0.32          47% -4.45 2.93     93%      100% 0.90 0.57     8% 1.67 2.43    -0.01
+       tlb2+1.0hi52_K10_ex18 614       -0.59      -0.46          44% -4.37 3.09     93%      100% 0.90 0.65     4% 1.65 2.43    -0.03
+   tlb2+1.0volsurge_K10_ex18 614       -0.65      -0.38          46% -4.54 3.01     93%      100% 0.90 0.93    12% 1.76 2.43    -0.09
+tlb2+0.5negmaxret20_K10_ex18 614       -0.67      -0.46          41% -4.25 2.81     94%      100% 0.90 0.62    13% 1.67 2.43    -0.11
+               hi52_K10_ex18 614       -0.67      -0.45          44% -4.48 2.55     86%      100% 0.90 1.96     5% 2.09 2.43    -0.11
+  tlb2+0.5resmom120_K10_ex18 614       -0.68      -0.53          44% -4.68 2.81     92%      100% 0.90 0.71     9% 1.67 2.43    -0.12
+           volsurge_K10_ex18 614       -0.72      -0.55          41% -4.25 2.55     79%      100% 0.90 2.71    24% 2.76 2.43    -0.16
+tlb2+1.0negmaxret20_K10_ex18 614       -0.73      -0.54          41% -4.29 2.63     93%      100% 0.90 1.08    25% 1.56 2.43    -0.17
+          resmom120_K10_ex18 614       -0.74      -0.65          41% -4.53 2.96     82%      100% 0.90 1.18     7% 2.78 2.43    -0.18
+  tlb2+1.0resmom120_K10_ex18 614       -0.77      -0.73          41% -4.68 2.82     93%      100% 0.90 0.83     7% 1.71 2.43    -0.22
+               divy_K10_ex18 614       -0.79      -0.56          41% -4.18 2.13     91%      100% 0.90 0.00     0% 2.19 2.43    -0.23
+tlb2+0.5negvolsurge_K10_ex18 614       -0.80      -0.69          39% -4.46 2.89     93%      100% 0.90 0.74    12% 1.67 2.43    -0.24
+   tlb2+0.5resmom60_K10_ex18 614       -0.80      -0.70          40% -4.56 2.65     94%      100% 0.90 0.83    10% 1.67 2.43    -0.24
+   tlb2+1.0resmom60_K10_ex18 614       -0.86      -0.80          42% -4.69 2.52     92%      100% 0.90 1.10     6% 1.74 2.43    -0.30
+        negvolsurge_K10_ex18 614       -1.02      -1.23          33% -4.59 3.03     68%      100% 0.90 2.36    50% 3.22 2.43    -0.46
+tlb2+1.0negvolsurge_K10_ex18 614       -1.07      -0.98          34% -4.48 2.17     92%      100% 0.90 1.39    24% 1.85 2.43    -0.51
+        negmaxret20_K10_ex18 614       -1.37      -1.21          30% -4.74 1.77     91%      100% 0.90 4.13    62% 2.09 2.43    -0.81
+
+=== W=15 since 2026-05-01 (starts from 2024-04-01)
+                        rule   n excess_mean excess_med p_excess_pos   q10  q90 pass_dd pass_expo expo   rt ep_pos  pdd  bdd ret_mean
+          tlb2_K10_ex18_e100 112        1.37       1.41          66% -1.78 4.67     98%      100% 1.00 1.01    31% 1.61 2.05     2.00
+                tlb2_K8_ex15 112        1.34       1.40          69% -1.61 4.65    100%      100% 0.90 0.98    31% 1.58 2.05     1.96
+         tlb2_K10_ex18 (ref) 112        1.18       1.12          66% -1.76 4.09    100%      100% 0.90 1.00    31% 1.45 2.05     1.80
+       tlb2+0.5hi52_K10_ex18 112        1.09       1.03          64% -2.00 4.17     99%      100% 0.90 1.72    29% 1.63 2.05     1.72
+       tlb2+1.0hi52_K10_ex18 112        1.08       1.07          63% -2.03 4.12     96%      100% 0.90 1.71    13% 1.59 2.05     1.71
+  tlb2+1.0resmom120_K10_ex18 112        1.06       1.15          64% -2.15 4.16     94%      100% 0.90 1.49    26% 1.48 2.05     1.68
+  tlb2+0.5resmom120_K10_ex18 112        1.05       0.84          69% -1.75 4.09     95%      100% 0.90 1.86    30% 1.54 2.05     1.68
+       tlb2+0.5ivol_K10_ex18 112        0.96       0.64          57% -1.65 4.37    100%      100% 0.90 0.81    27% 1.42 2.05     1.59
+       tlb2+1.0ivol_K10_ex18 112        0.90       0.64          60% -1.61 3.92     97%      100% 0.90 0.67    27% 1.51 2.05     1.52
+   tlb2+1.0volsurge_K10_ex18 112        0.84       0.82          64% -2.29 3.53     94%      100% 0.90 1.99    35% 1.57 2.05     1.47
+tlb2+0.5negmaxret20_K10_ex18 112        0.81       0.48          58% -1.82 4.03    100%      100% 0.90 1.15    38% 1.42 2.05     1.44
+   tlb2+0.5volsurge_K10_ex18 112        0.80       0.94          67% -2.27 3.98     96%      100% 0.90 1.73    32% 1.65 2.05     1.42
+       tlb2+0.5divy_K10_ex18 112        0.71       0.20          56% -1.88 3.79    100%      100% 0.90 0.56    19% 1.52 2.05     1.33
+tlb2+1.0negmaxret20_K10_ex18 112        0.68       0.42          60% -1.84 3.48    100%      100% 0.90 1.64    51% 1.23 2.05     1.31
+   tlb2+0.5resmom60_K10_ex18 112        0.66       0.47          55% -2.04 4.06     96%      100% 0.90 1.80    27% 1.54 2.05     1.29
+tlb2+0.5negvolsurge_K10_ex18 112        0.54      -0.10          47% -1.84 3.78     99%      100% 0.90 1.06    29% 1.61 2.05     1.16
+   tlb2+1.0resmom60_K10_ex18 112        0.46       0.44          57% -2.50 3.53     96%      100% 0.90 2.12    15% 1.71 2.05     1.08
+       tlb2+1.0divy_K10_ex18 112        0.46       0.11          52% -1.88 3.37     99%      100% 0.90 0.29    18% 1.30 2.05     1.08
+               ivol_K10_ex18 112        0.45       0.11          53% -1.87 3.57     96%      100% 0.90 0.44    27% 1.41 2.05     1.07
+tlb2+1.0negvolsurge_K10_ex18 112        0.06      -0.26          45% -2.31 3.15     93%      100% 0.90 1.25    33% 1.68 2.05     0.69
+           volsurge_K10_ex18 112       -0.02       0.25          53% -3.81 2.90     57%      100% 0.90 2.51    12% 2.80 2.05     0.60
+        negmaxret20_K10_ex18 112       -0.03      -0.15          46% -2.13 1.93    100%      100% 0.90 4.87    86% 1.78 2.05     0.60
+          resmom120_K10_ex18 112       -0.08       0.09          54% -4.03 3.51     70%      100% 0.90 1.21     4% 2.29 2.05     0.54
+        negvolsurge_K10_ex18 112       -0.09      -0.61          41% -2.97 3.69     79%      100% 0.90 2.74    56% 2.38 2.05     0.53
+               divy_K10_ex18 112       -0.15      -0.01          50% -2.74 2.17    100%      100% 0.90 0.00     0% 1.34 2.05     0.47
+               hi52_K10_ex18 112       -0.40      -0.43          42% -2.74 1.84     67%      100% 0.91 5.10    10% 2.68 2.05     0.22
+           resmom60_K10_ex18 112       -0.43      -0.23          46% -3.64 2.41     54%      100% 0.90 2.31    10% 2.93 2.05     0.19
+
+=== Monday 2026-11-09 targets from scores at 2026-11-06
+
+tlb2: top14 ['OR', 'TISCO', 'CPALL', 'BBL', 'EGCO', 'MINT', 'SCB', 'BDMS', 'BH', 'PTT', 'LH', 'ADVANC', 'HMPRO', 'CPN']
+   current holdings ranks: [(2, 'TISCO'), (4, 'BBL'), (5, 'EGCO'), (6, 'MINT'), (7, 'SCB'), (9, 'BH'), (12, 'ADVANC'), (14, 'CPN'), (18, 'GULF'), (20, 'KBANK')]
+
+volsurge: top14 ['CCET', 'BCP', 'TOP', 'BJC', 'PTTGC', 'SCC', 'AWC', 'RATCH', 'OSP', 'GPSC', 'KKP', 'WHA', 'PTTEP', 'DELTA']
+   current holdings ranks: [(15, 'EGCO'), (21, 'CPN'), (22, 'MINT'), (24, 'KBANK'), (31, 'ADVANC'), (37, 'SCB'), (39, 'BH'), (43, 'BBL'), (44, 'GULF'), (45, 'TISCO')]
+
+tlb2+0.5volsurge: top14 ['OR', 'CPALL', 'TISCO', 'EGCO', 'MINT', 'BDMS', 'BBL', 'PTT', 'SCB', 'PTTEP', 'LH', 'BH', 'ADVANC', 'CPN']
+   current holdings ranks: [(3, 'TISCO'), (4, 'EGCO'), (5, 'MINT'), (7, 'BBL'), (9, 'SCB'), (12, 'BH'), (13, 'ADVANC'), (14, 'CPN'), (20, 'KBANK'), (25, 'GULF')]
+
+tlb2+1.0volsurge: top14 ['CPALL', 'EGCO', 'OR', 'BDMS', 'MINT', 'PTTEP', 'TISCO', 'PTT', 'OSP', 'CPN', 'RATCH', 'BBL', 'ADVANC', 'SCB']
+   current holdings ranks: [(2, 'EGCO'), (5, 'MINT'), (7, 'TISCO'), (10, 'CPN'), (12, 'BBL'), (13, 'ADVANC'), (14, 'SCB'), (17, 'BH'), (24, 'KBANK'), (31, 'GULF')]
+
+negvolsurge: top14 ['KTC', 'THAI', 'TISCO', 'GULF', 'BBL', 'IVL', 'TRUE', 'OR', 'BH', 'MRDIYT', 'SCB', 'TIDLOR', 'TFG', 'SCGP']
+   current holdings ranks: [(3, 'TISCO'), (4, 'GULF'), (5, 'BBL'), (9, 'BH'), (11, 'SCB'), (17, 'ADVANC'), (24, 'KBANK'), (26, 'MINT'), (27, 'CPN'), (33, 'EGCO')]
+
+tlb2+0.5negvolsurge: top14 ['TISCO', 'OR', 'BBL', 'SCB', 'BH', 'CPALL', 'LH', 'PTT', 'MINT', 'EGCO', 'ADVANC', 'BDMS', 'HMPRO', 'KTC']
+   current holdings ranks: [(1, 'TISCO'), (3, 'BBL'), (4, 'SCB'), (5, 'BH'), (9, 'MINT'), (10, 'EGCO'), (11, 'ADVANC'), (15, 'GULF'), (18, 'CPN'), (22, 'KBANK')]
+
+tlb2+1.0negvolsurge: top14 ['TISCO', 'OR', 'BBL', 'BH', 'SCB', 'LH', 'KTC', 'CPALL', 'GULF', 'PTT', 'ADVANC', 'MINT', 'HMPRO', 'BDMS']
+   current holdings ranks: [(1, 'TISCO'), (3, 'BBL'), (4, 'BH'), (5, 'SCB'), (9, 'GULF'), (11, 'ADVANC'), (12, 'MINT'), (16, 'EGCO'), (19, 'CPN'), (21, 'KBANK')]
+
+hi52: top14 ['OSP', 'BJC', 'EGCO', 'GPSC', 'AWC', 'COM7', 'SCB', 'KBANK', 'CRC', 'KKP', 'TISCO', 'CPN', 'TU', 'RATCH']
+   current holdings ranks: [(3, 'EGCO'), (7, 'SCB'), (8, 'KBANK'), (11, 'TISCO'), (12, 'CPN'), (15, 'BH'), (16, 'GULF'), (20, 'BBL'), (31, 'ADVANC'), (36, 'MINT')]
+
+tlb2+0.5hi52: top14 ['TISCO', 'OR', 'EGCO', 'BBL', 'SCB', 'CPALL', 'BH', 'BDMS', 'PTT', 'MINT', 'CPN', 'ADVANC', 'LH', 'HMPRO']
+   current holdings ranks: [(1, 'TISCO'), (3, 'EGCO'), (4, 'BBL'), (5, 'SCB'), (7, 'BH'), (10, 'MINT'), (11, 'CPN'), (12, 'ADVANC'), (17, 'GULF'), (18, 'KBANK')]
+
+tlb2+1.0hi52: top14 ['TISCO', 'EGCO', 'SCB', 'BBL', 'OR', 'BH', 'BDMS', 'PTT', 'CPALL', 'CPN', 'OSP', 'KBANK', 'COM7', 'GULF']
+   current holdings ranks: [(1, 'TISCO'), (2, 'EGCO'), (3, 'SCB'), (4, 'BBL'), (6, 'BH'), (10, 'CPN'), (12, 'KBANK'), (14, 'GULF'), (15, 'MINT'), (16, 'ADVANC')]
+
+resmom60: top14 ['BJC', 'CRC', 'PTTGC', 'AWC', 'GPSC', 'IVL', 'OSP', 'COM7', 'KKP', 'WHA', 'CCET', 'OR', 'BH', 'KBANK']
+   current holdings ranks: [(13, 'BH'), (14, 'KBANK'), (18, 'EGCO'), (20, 'CPN'), (22, 'SCB'), (26, 'GULF'), (27, 'BBL'), (28, 'TISCO'), (36, 'MINT'), (37, 'ADVANC')]
+
+tlb2+0.5resmom60: top14 ['OR', 'TISCO', 'EGCO', 'BBL', 'CPALL', 'BH', 'BDMS', 'SCB', 'PTT', 'MINT', 'LH', 'CPN', 'HMPRO', 'ADVANC']
+   current holdings ranks: [(2, 'TISCO'), (3, 'EGCO'), (4, 'BBL'), (6, 'BH'), (8, 'SCB'), (10, 'MINT'), (12, 'CPN'), (14, 'ADVANC'), (17, 'KBANK'), (19, 'GULF')]
+
+tlb2+1.0resmom60: top14 ['OR', 'TISCO', 'BH', 'EGCO', 'BDMS', 'BBL', 'SCB', 'PTT', 'CPALL', 'OSP', 'CPN', 'TFG', 'LH', 'MINT']
+   current holdings ranks: [(2, 'TISCO'), (3, 'BH'), (4, 'EGCO'), (6, 'BBL'), (7, 'SCB'), (11, 'CPN'), (14, 'MINT'), (16, 'KBANK'), (21, 'ADVANC'), (23, 'GULF')]
+
+resmom120: top14 ['CRC', 'AWC', 'BJC', 'KKP', 'GPSC', 'COM7', 'OSP', 'TCAP', 'CCET', 'BCP', 'TOP', 'KBANK', 'RATCH', 'KTC']
+   current holdings ranks: [(12, 'KBANK'), (17, 'EGCO'), (20, 'SCB'), (21, 'BH'), (22, 'TISCO'), (23, 'BBL'), (33, 'GULF'), (35, 'CPN'), (38, 'MINT'), (41, 'ADVANC')]
+
+tlb2+0.5resmom120: top14 ['TISCO', 'OR', 'BBL', 'EGCO', 'CPALL', 'SCB', 'BH', 'BDMS', 'PTT', 'MINT', 'HMPRO', 'LH', 'ADVANC', 'KTC']
+   current holdings ranks: [(1, 'TISCO'), (3, 'BBL'), (4, 'EGCO'), (6, 'SCB'), (7, 'BH'), (10, 'MINT'), (13, 'ADVANC'), (17, 'KBANK'), (18, 'CPN'), (23, 'GULF')]
+
+tlb2+1.0resmom120: top14 ['TISCO', 'OR', 'EGCO', 'BBL', 'SCB', 'CPALL', 'BH', 'BDMS', 'OSP', 'PTT', 'KTC', 'COM7', 'KBANK', 'KKP']
+   current holdings ranks: [(1, 'TISCO'), (3, 'EGCO'), (4, 'BBL'), (5, 'SCB'), (7, 'BH'), (13, 'KBANK'), (15, 'MINT'), (24, 'ADVANC'), (25, 'CPN'), (27, 'GULF')]
+
+ivol: top14 ['TISCO', 'BBL', 'SCB', 'GULF', 'OR', 'LH', 'MINT', 'ADVANC', 'CPN', 'KBANK', 'CPALL', 'AOT', 'BDMS', 'PTT']
+   current holdings ranks: [(1, 'TISCO'), (2, 'BBL'), (3, 'SCB'), (4, 'GULF'), (7, 'MINT'), (8, 'ADVANC'), (9, 'CPN'), (10, 'KBANK'), (22, 'EGCO'), (24, 'BH')]
+
+tlb2+0.5ivol: top14 ['OR', 'TISCO', 'BBL', 'CPALL', 'SCB', 'MINT', 'LH', 'BDMS', 'EGCO', 'PTT', 'ADVANC', 'BH', 'HMPRO', 'CPN']
+   current holdings ranks: [(2, 'TISCO'), (3, 'BBL'), (5, 'SCB'), (6, 'MINT'), (9, 'EGCO'), (11, 'ADVANC'), (12, 'BH'), (14, 'CPN'), (15, 'GULF'), (18, 'KBANK')]
+
+tlb2+1.0ivol: top14 ['TISCO', 'OR', 'BBL', 'CPALL', 'SCB', 'MINT', 'LH', 'ADVANC', 'BDMS', 'PTT', 'EGCO', 'CPN', 'GULF', 'BH']
+   current holdings ranks: [(1, 'TISCO'), (3, 'BBL'), (5, 'SCB'), (6, 'MINT'), (8, 'ADVANC'), (11, 'EGCO'), (12, 'CPN'), (13, 'GULF'), (14, 'BH'), (16, 'KBANK')]
+
+divy: top14 ['ADVANC', 'SCB', 'TFG', 'LH', 'TISCO', 'CPF', 'HMPRO', 'PTTEP', 'PTT', 'CRC', 'KBANK', 'BH', 'BBL', 'TU']
+   current holdings ranks: [(1, 'ADVANC'), (2, 'SCB'), (5, 'TISCO'), (11, 'KBANK'), (12, 'BH'), (13, 'BBL'), (16, 'GULF'), (19, 'EGCO'), (28, 'CPN'), (31, 'MINT')]
+
+tlb2+0.5divy: top14 ['TISCO', 'OR', 'BBL', 'SCB', 'CPALL', 'LH', 'PTT', 'ADVANC', 'EGCO', 'BH', 'BDMS', 'HMPRO', 'MINT', 'PTTEP']
+   current holdings ranks: [(1, 'TISCO'), (3, 'BBL'), (4, 'SCB'), (8, 'ADVANC'), (9, 'EGCO'), (10, 'BH'), (13, 'MINT'), (16, 'CPN'), (17, 'GULF'), (19, 'KBANK')]
+
+tlb2+1.0divy: top14 ['TISCO', 'OR', 'SCB', 'BBL', 'ADVANC', 'LH', 'PTT', 'BH', 'HMPRO', 'EGCO', 'BDMS', 'CPALL', 'TFG', 'PTTEP']
+   current holdings ranks: [(1, 'TISCO'), (3, 'SCB'), (4, 'BBL'), (5, 'ADVANC'), (8, 'BH'), (10, 'EGCO'), (15, 'MINT'), (16, 'KBANK'), (17, 'GULF'), (20, 'CPN')]
+
+negmaxret20: top14 ['BEM', 'ADVANC', 'BBL', 'TTB', 'BDMS', 'HMPRO', 'TISCO', 'PTT', 'KBANK', 'TU', 'OR', 'GULF', 'CPF', 'AOT']
+   current holdings ranks: [(2, 'ADVANC'), (3, 'BBL'), (7, 'TISCO'), (9, 'KBANK'), (12, 'GULF'), (20, 'SCB'), (23, 'BH'), (32, 'MINT'), (33, 'CPN'), (37, 'EGCO')]
+
+tlb2+0.5negmaxret20: top14 ['OR', 'TISCO', 'BBL', 'BDMS', 'PTT', 'ADVANC', 'SCB', 'HMPRO', 'CPALL', 'BH', 'MINT', 'EGCO', 'LH', 'GULF']
+   current holdings ranks: [(2, 'TISCO'), (3, 'BBL'), (6, 'ADVANC'), (7, 'SCB'), (10, 'BH'), (11, 'MINT'), (12, 'EGCO'), (14, 'GULF'), (16, 'KBANK'), (19, 'CPN')]
+
+tlb2+1.0negmaxret20: top14 ['TISCO', 'OR', 'BBL', 'BDMS', 'ADVANC', 'PTT', 'HMPRO', 'SCB', 'BH', 'LH', 'CPALL', 'GULF', 'MINT', 'TFG']
+   current holdings ranks: [(1, 'TISCO'), (3, 'BBL'), (5, 'ADVANC'), (8, 'SCB'), (9, 'BH'), (12, 'GULF'), (13, 'MINT'), (15, 'KBANK'), (16, 'EGCO'), (21, 'CPN')]

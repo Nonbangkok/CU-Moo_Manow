@@ -1,0 +1,3 @@
+[Moo_Manow] GUARD: dd 6.74% > 90% of limit 3.00% (index proxy 1044.13, day loss 2.14%) -> selling all
+end of day: NAV 9651326 cash 247621 holdings [('ADVANC', 2500), ('AOT', 14400), ('BDMS', 45400), ('BH', 4500), ('CPN', 14100), ('KBANK', 3500), ('PTTEP', 6000), ('SCB', 5700), ('SCC', 3300), ('TISCO',
+run-v4-done

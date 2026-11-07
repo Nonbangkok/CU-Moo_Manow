@@ -35,7 +35,7 @@ def mdd(xs):
     return d
 
 
-def simulate(start, rule="v3", add=(), tick_cost=0.0035, tp_until=10_000, lock_buffer=0.006):
+def simulate(start, rule="v3", add=(), tick_cost=0.0035, tp_until=10_000, lock_buffer=0.006, add_w=None):
     """start: integer row of the first simulated day. tick_cost: slippage per side as a fraction."""
     pos = {s: [sh, c] for s, (sh, c) in HOLD.items()}   # shares, unit cost
     px = dict(PX0); cash = CASH0; peak = PEAK; cushion = CUSHION0
@@ -49,6 +49,10 @@ def simulate(start, rule="v3", add=(), tick_cost=0.0035, tp_until=10_000, lock_b
         slot = nav0 * 0.9 / (len(HOLD) + len(add))
         for s in add:
             p = float(C[s].iloc[-1]); sh = int(slot / p) // 100 * 100
+            unit = p * (1 + cost_side); cash -= unit * sh; pos[s] = [sh, unit]; px[s] = p
+    if add_w:
+        for s, w in add_w.items():
+            p = float(C[s].iloc[-1]); sh = int(nav0 * w / p) // 100 * 100
             unit = p * (1 + cost_side); cash -= unit * sh; pos[s] = [sh, unit]; px[s] = p
     guard_days = 0; tp_events = 0
     for k in range(DAYS_LEFT):
@@ -132,18 +136,18 @@ def simulate(start, rule="v3", add=(), tick_cost=0.0035, tp_until=10_000, lock_b
                 bmdd=mdd(bench) * 100, peak=peak, nav_end=nav_end)
 
 
-def run(rule, add=(), first="2024-01-15", tick_cost=0.0035, tp_until=10_000, lock_buffer=0.006):
+def run(rule, add=(), first="2024-01-15", tick_cost=0.0035, tp_until=10_000, lock_buffer=0.006, add_w=None):
     rows = []
     starts = [i for i, d in enumerate(C.index) if d >= pd.Timestamp(first) and i + DAYS_LEFT <= len(C)]
     for i in starts:
         # exact engine-style MDD needs the NAV path; recompute by a second pass tracking EOD NAVs
-        r = simulate_path(i, rule, add, tick_cost, tp_until, lock_buffer)
+        r = simulate_path(i, rule, add, tick_cost, tp_until, lock_buffer, add_w)
         rows.append(r)
     return pd.DataFrame(rows)
 
 
-def simulate_path(i, rule, add, tick_cost, tp_until, lock_buffer=0.006):
-    r = simulate(i, rule, add, tick_cost, tp_until, lock_buffer)
+def simulate_path(i, rule, add, tick_cost, tp_until, lock_buffer=0.006, add_w=None):
+    r = simulate(i, rule, add, tick_cost, tp_until, lock_buffer, add_w)
     return r
 
 

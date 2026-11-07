@@ -1,0 +1,179 @@
+ML cross-sectional feasibility test  (2026-11-07 14:22)
+universe 47 stocks (BANPU excluded), 758 days 2023-09-21 -> 2026-11-06
+target: 10-day fwd close-to-close return minus SET50; 35 features (17 raw + 17 cross-sectional pct ranks + day-of-month)
+walk-forward: refit every 20 trading days from 2025-01-01, expanding window, training rows t <= f-10-1 (last target ends before fit date f); predictions for rows f..f+19; row t feeds rule(t+1)
+LightGBM: 200 trees, max_depth 4, num_leaves 15, lr 0.05, min_child_samples 50, subsample/colsample 0.8, L2 on target clipped at train 1st/99th pct.  Ridge: NaN -> train median, StandardScaler, alpha 10.
+
+23 fits, first 2025-01-02, last 2026-10-29; ML done in 71s
+
+=== (1) Daily rank IC (Spearman, cross-section of ~45 stocks) of score at t vs realised 10d excess return from t
+    t_naive = mean/std*sqrt(n) (overstated: 10d targets overlap); t_NW9 = Newey-West 9 lags. top10_spread = mean 10d
+    excess return of the 10 top-ranked names minus the universe mean, in % per 10 days, PRE-COST. ic20 = vs 20d target.
+     model           period  n_days ic10_mean ic10_std t_naive t_NW9 hit top10_spread_pct t_NW_spread ic20_mean t_NW19_ic20
+      lgbm             2025     242   -0.0098    0.173   -0.88 -0.43 46%            0.129        0.49   -0.0377       -1.37
+      lgbm             2026     195   -0.0046    0.174   -0.37 -0.15 49%            0.156        0.42    0.0267        0.53
+      lgbm   2026 since May     116    0.0397    0.162    2.64  1.15 56%            0.511        0.97    0.0660        1.86
+      lgbm all (2025-01 ->)     437   -0.0075    0.173   -0.90 -0.40 47%            0.141        0.64   -0.0098       -0.34
+     ridge             2025     242    0.0064    0.178    0.56  0.23 49%            0.068        0.25   -0.0298       -0.75
+     ridge             2026     195   -0.0491    0.147   -4.68 -2.27 38%           -0.596       -1.88   -0.0345       -1.10
+     ridge   2026 since May     116   -0.0662    0.144   -4.96 -2.19 34%           -0.809       -1.68   -0.0657       -1.32
+     ridge all (2025-01 ->)     437   -0.0184    0.167   -2.30 -0.99 44%           -0.228       -1.06   -0.0318       -1.21
+tlb2_score             2025     242    0.0387    0.316    1.91  0.72 58%            0.353        0.82    0.0052        0.07
+tlb2_score             2026     195   -0.0143    0.286   -0.70 -0.27 54%           -0.037       -0.08   -0.0158       -0.23
+tlb2_score   2026 since May     116    0.0655    0.238    2.96  1.21 64%            0.730        1.97    0.0837        1.20
+tlb2_score all (2025-01 ->)     437    0.0151    0.303    1.04  0.39 57%            0.179        0.57   -0.0039       -0.07
+
+--- per-fit out-of-sample mean IC10 for the 20-day prediction block that followed each fit
+  fit_date  n_train train_from   train_to  n_pred_days  ic_lgbm  ic_ridge  ic_tlb2_score
+2025-01-02    10363 2023-12-20 2024-12-16           20    0.054     0.286          0.360
+2025-01-30    11223 2023-12-20 2025-01-15           20   -0.111    -0.067          0.065
+2025-02-28    12083 2023-12-20 2025-02-13           20   -0.126    -0.033          0.230
+2025-03-28    12943 2023-12-20 2025-03-13           20   -0.004     0.154         -0.353
+2025-04-30    13803 2023-12-20 2025-04-11           20   -0.049    -0.093          0.021
+2025-06-04    14663 2023-12-20 2025-05-16           20    0.087    -0.178         -0.266
+2025-07-02    15523 2023-12-20 2025-06-17           20   -0.086    -0.123         -0.209
+2025-08-01    16389 2023-12-20 2025-07-16           20   -0.071     0.029         -0.101
+2025-09-02    17271 2023-12-20 2025-08-18           20   -0.028     0.033          0.080
+2025-09-30    18171 2023-12-20 2025-09-15           20    0.128     0.089          0.227
+2025-10-30    19071 2023-12-20 2025-10-14           20    0.082    -0.048          0.318
+2025-11-27    19980 2023-12-20 2025-11-12           20    0.006     0.023          0.108
+2025-12-29    20900 2023-12-20 2025-12-12           20   -0.226     0.051         -0.360
+2026-01-29    21820 2023-12-20 2026-01-14           20   -0.119    -0.059          0.034
+2026-02-26    22746 2023-12-20 2026-02-11           20    0.027    -0.058         -0.022
+2026-03-27    23686 2023-12-20 2026-03-12           20    0.049    -0.024         -0.199
+2026-04-30    24626 2023-12-20 2026-04-10           20    0.182    -0.067         -0.126
+2026-06-02    25566 2023-12-20 2026-05-15           20   -0.125    -0.156          0.094
+2026-07-01    26506 2023-12-20 2026-06-16           20    0.125    -0.132          0.220
+2026-07-31    27446 2023-12-20 2026-07-14           20   -0.002     0.000          0.050
+2026-08-31    28386 2023-12-20 2026-08-14           20    0.106     0.047         -0.020
+2026-09-28    29326 2023-12-20 2026-09-11           20   -0.076    -0.090          0.211
+2026-10-29    30266 2023-12-20 2026-10-09            7      NaN       NaN            NaN
+
+--- univariate feature IC10 (raw feature, sign as defined) over the same eval dates; ic_all uses every date with a target
+  feature  ic_eval  t_NW9_eval  n_eval  ic_all  t_NW9_all  n_all
+  vr_5_60    0.038       2.109     437   0.024      1.505    689
+vr_21_200    0.020       0.996     437   0.006      0.330    549
+  c_sma50    0.022       0.949     437   0.017      0.803    699
+   ret_10    0.020       0.924     437   0.022      1.271    738
+    ret_5    0.014       0.801     437   0.006      0.473    743
+maxret_20   -0.018      -0.606     437   0.002      0.075    728
+  c_sma20    0.013       0.569     437   0.019      1.026    729
+  ret_120   -0.016      -0.538     437   0.003      0.113    628
+   ret_20   -0.010      -0.422     437   0.005      0.235    728
+   vol_20   -0.013      -0.358     437   0.006      0.228    728
+   vol_60   -0.011      -0.306     437   0.001      0.037    688
+  beta_60   -0.009      -0.255     437  -0.003     -0.117    688
+ c_sma200   -0.007      -0.233     437   0.012      0.391    549
+    ret_1   -0.001      -0.124     437  -0.015     -2.104    747
+ c_sma100   -0.002      -0.090     437   0.016      0.663    649
+     hi52    0.001       0.015     437   0.030      0.871    499
+   ret_60    0.000       0.007     437   0.016      0.678    688
+
+=== (3) Feature importance
+LightGBM gain share averaged over fits (and at the last fit); ridge coefficient on standardised feature (units: target per 1 sd), mean over fits and last fit. Sorted by LightGBM gain.
+              lgbm_gain_share  lgbm_gain_share_last  ridge_coef_std  ridge_coef_std_last
+maxret_20              0.0771                0.0684          0.0031              -0.0017
+hi52                   0.0746                0.0595         -0.0063              -0.0007
+ret_120                0.0616                0.0658          0.0145               0.0117
+vol_60                 0.0597                0.0574         -0.0062              -0.0032
+vr_21_200              0.0553                0.0431         -0.0011               0.0009
+c_sma100               0.0505                0.0502         -0.0194              -0.0149
+rk_hi52                0.0485                0.0369          0.0089               0.0026
+rk_vol_60              0.0436                0.0563          0.0050               0.0041
+rk_c_sma50             0.0416                0.0381         -0.0054              -0.0004
+beta_60                0.0413                0.0385          0.0002               0.0016
+vol_20                 0.0392                0.0354          0.0039               0.0048
+c_sma200               0.0376                0.0384         -0.0067              -0.0055
+ret_60                 0.0304                0.0376          0.0018               0.0008
+rk_ret_120             0.0301                0.0352         -0.0102              -0.0080
+rk_vr_21_200           0.0268                0.0366         -0.0010              -0.0018
+rk_c_sma200            0.0244                0.0322          0.0041               0.0034
+rk_maxret_20           0.0241                0.0365         -0.0017              -0.0002
+rk_beta_60             0.0239                0.0338         -0.0000              -0.0019
+rk_ret_60              0.0227                0.0167         -0.0000              -0.0003
+c_sma50                0.0213                0.0200          0.0151               0.0101
+ret_20                 0.0184                0.0162          0.0009               0.0023
+vr_5_60                0.0179                0.0188          0.0024               0.0010
+rk_vol_20              0.0169                0.0115         -0.0020              -0.0019
+rk_c_sma100            0.0161                0.0151          0.0109               0.0066
+rk_ret_20              0.0156                0.0183         -0.0045              -0.0054
+c_sma20                0.0148                0.0153         -0.0115              -0.0072
+dom                    0.0126                0.0091         -0.0005              -0.0007
+ret_10                 0.0113                0.0119          0.0034               0.0023
+rk_vr_5_60             0.0091                0.0144         -0.0012               0.0008
+rk_c_sma20             0.0079                0.0071          0.0082               0.0058
+rk_ret_10              0.0078                0.0091         -0.0003               0.0002
+rk_ret_5               0.0068                0.0071         -0.0019              -0.0010
+ret_5                  0.0056                0.0055          0.0015               0.0003
+ret_1                  0.0035                0.0027          0.0010               0.0007
+rk_ret_1               0.0015                0.0011         -0.0018              -0.0015
+
+ridge |coef| ranking: ['c_sma100', 'c_sma50', 'ret_120', 'c_sma20', 'rk_c_sma100', 'rk_ret_120', 'rk_hi52', 'rk_c_sma20', 'c_sma200', 'hi52', 'vol_60', 'rk_c_sma50']
+
+=== (2) bt.rolling: 1-tick slippage + 0.168% commission per side, lots of 100, exec at open; windows start 2025-01-03 ->
+    (tlb2 reference on windows from 2024-04-01: W=20 excess_mean -0.55 all / +1.65 since 2026-05-01)
+
+=== W=20 ALL windows
+                    rule   n excess_mean excess_med p_excess_pos   q10  q90 pass_dd pass_expo expo    rt ep_pos  pdd  bdd ret_mean
+     tlb2_K10_ex18 (ref) 427       -0.29       0.33          53% -6.30 4.23     99%      100% 0.90  0.59    10% 1.75 2.98     0.58
+      ew_all_e90 (bench) 427       -0.62      -0.71          39% -3.57 2.08     95%      100% 0.89  0.00     0% 2.93 2.98     0.25
+   ml_lgbm_K10_ex18_rb10 427       -0.87      -0.95          39% -5.16 3.34     75%      100% 0.90  3.44    39% 3.69 2.98     0.00
+      ml_lgbm_top10_rb10 427       -1.03      -1.02          39% -5.53 3.06     72%      100% 0.90  5.54    38% 3.85 2.98    -0.16
+blend_tlb2+lgbm_K10_ex18 427       -1.74      -1.14          39% -7.81 2.82     96%      100% 0.90  8.54    26% 2.39 2.98    -0.87
+     ml_ridge_top10_rb10 427       -1.75      -2.06          25% -5.32 2.54     61%      100% 0.90  5.90    29% 4.06 2.98    -0.88
+    ml_lgbm_K10_ex18_rb1 427       -2.13      -2.34          21% -5.51 1.70     68%      100% 0.90 16.79    33% 3.90 2.98    -1.26
+   ml_ridge_K10_ex18_rb1 427       -3.59      -4.03          13% -7.69 0.70     46%      100% 0.90 19.96    15% 4.78 2.98    -2.72
+
+=== W=20 windows starting since 2026-05-01
+                    rule   n excess_mean excess_med p_excess_pos   q10   q90 pass_dd pass_expo expo    rt ep_pos  pdd  bdd ret_mean
+     tlb2_K10_ex18 (ref) 107        1.65       1.81          73% -1.55  4.29    100%      100% 0.90  1.67    36% 1.55 2.19     2.48
+blend_tlb2+lgbm_K10_ex18 107        1.28       1.21          76% -2.18  4.56     98%      100% 0.90  7.21    41% 1.93 2.19     2.11
+   ml_lgbm_K10_ex18_rb10 107        0.99       1.03          64% -1.92  3.73     66%      100% 0.90  3.86    48% 3.18 2.19     1.82
+      ml_lgbm_top10_rb10 107        0.77       0.82          64% -2.66  3.67     68%      100% 0.90  5.79    46% 3.25 2.19     1.60
+      ew_all_e90 (bench) 107        0.59       0.60          70% -1.12  2.26    100%      100% 0.89  0.00     0% 2.06 2.19     1.42
+     ml_ridge_top10_rb10 107       -1.22      -1.33          31% -5.16  2.38     50%      100% 0.90  6.07    24% 3.74 2.19    -0.38
+    ml_lgbm_K10_ex18_rb1 107       -1.43      -1.77          27% -4.91  2.66     48%      100% 0.90 21.83    40% 3.35 2.19    -0.59
+   ml_ridge_K10_ex18_rb1 107       -2.64      -2.91          10% -5.17 -0.15     32%      100% 0.91 17.17    16% 3.67 2.19    -1.80
+
+=== W=15 ALL windows
+                    rule   n excess_mean excess_med p_excess_pos   q10  q90 pass_dd pass_expo expo    rt ep_pos  pdd  bdd ret_mean
+     tlb2_K10_ex18 (ref) 432       -0.28       0.21          52% -5.65 3.47     98%      100% 0.90  0.33     8% 1.47 2.43     0.33
+      ew_all_e90 (bench) 432       -0.62      -0.64          36% -3.10 1.93     94%      100% 0.89  0.00     0% 2.33 2.43    -0.01
+   ml_lgbm_K10_ex18_rb10 432       -0.89      -1.13          36% -4.33 2.82     70%      100% 0.90  3.46    38% 3.27 2.43    -0.28
+      ml_lgbm_top10_rb10 432       -1.12      -1.18          34% -4.60 2.36     67%      100% 0.90  5.56    38% 3.43 2.43    -0.51
+blend_tlb2+lgbm_K10_ex18 432       -1.37      -0.99          38% -5.83 2.12     94%      100% 0.90  6.22    28% 1.94 2.43    -0.76
+     ml_ridge_top10_rb10 432       -1.62      -1.91          24% -4.78 2.06     59%      100% 0.90  5.93    29% 3.63 2.43    -1.01
+    ml_lgbm_K10_ex18_rb1 432       -1.77      -2.11          23% -4.76 1.86     63%      100% 0.90 12.33    31% 3.32 2.43    -1.16
+   ml_ridge_K10_ex18_rb1 432       -2.79      -3.07          15% -6.13 1.11     47%      100% 0.90 14.53    16% 3.76 2.43    -2.18
+
+=== W=15 windows starting since 2026-05-01
+                    rule   n excess_mean excess_med p_excess_pos   q10  q90 pass_dd pass_expo expo    rt ep_pos  pdd  bdd ret_mean
+     tlb2_K10_ex18 (ref) 112        1.18       1.12          66% -1.76 4.09    100%      100% 0.90  1.00    31% 1.45 2.05     1.80
+blend_tlb2+lgbm_K10_ex18 112        0.79       0.80          64% -2.13 3.88     94%      100% 0.90  5.34    31% 1.62 2.05     1.41
+   ml_lgbm_K10_ex18_rb10 112        0.52       0.41          58% -2.37 3.37     67%      100% 0.90  3.91    46% 2.82 2.05     1.15
+      ml_lgbm_top10_rb10 112        0.31       0.21          54% -2.51 3.17     65%      100% 0.90  5.87    45% 2.88 2.05     0.93
+      ew_all_e90 (bench) 112        0.26       0.08          53% -1.12 1.98    100%      100% 0.89  0.00     0% 1.64 2.05     0.88
+    ml_lgbm_K10_ex18_rb1 112       -1.14      -1.75          29% -4.32 2.44     47%      100% 0.90 15.80    33% 3.23 2.05    -0.52
+     ml_ridge_top10_rb10 112       -1.24      -1.20          29% -4.31 1.47     51%      100% 0.90  6.16    23% 3.12 2.05    -0.62
+   ml_ridge_K10_ex18_rb1 112       -2.03      -2.01          12% -4.11 0.00     42%      100% 0.91 12.31    15% 3.08 2.05    -1.40
+
+--- latest ranking (features at 2026-11-06 -> targets for next trading day)
+lgbm        top10: ['DELTA', 'OSP', 'BJC', 'GPSC', 'IVL', 'MTC', 'THAI', 'CPALL', 'EGCO', 'HMPRO']
+ridge       top10: ['TRUE', 'TFG', 'AWC', 'DELTA', 'OSP', 'EGCO', 'TU', 'BH', 'CPN', 'COM7']
+tlb2_score  top10: ['OR', 'TISCO', 'CPALL', 'BBL', 'EGCO', 'MINT', 'SCB', 'BDMS', 'BH', 'PTT']
+
+total runtime 140s
+
+=== VERDICT (does ML add anything over tlb2 after costs?)
+1. No measurable cross-sectional skill: walk-forward LightGBM mean daily rank IC on the 10d excess target is -0.008 (t_NW -0.4, 437 days since 2025-01);
+   ridge is negative (-0.018 overall, -0.05 in 2026). tlb2's own score is +0.015 (t 0.4). None is distinguishable from zero; the only positive
+   patch is since 2026-05 (lgbm +0.040, tlb2 +0.066, both t~1.2), i.e. the same regime that flatters tlb2.
+2. Pre-cost top-10 spread is ~0.14% per 10 days for lgbm (0.18% for tlb2) against a ~1-1.5% round-trip cost (two ticks + 0.34% commission):
+   the signal is an order of magnitude too weak to pay for its own turnover.
+3. After costs (bt.rolling, windows from 2025-01-03): the best ML rule (lgbm, K10, exit-rank 18, 10-day rebalance) gives W=20 excess -0.87% vs
+   tlb2 -0.29% and equal-weight -0.62%, and breaches the 1.5x drawdown limit in 25-34% of windows (tlb2: 0-2%) because it buys high-vol/high-beta
+   names. Daily-rebalanced ML rules are far worse (-2.1% / -3.6%) with 17-20 round-trips per window.
+4. Since 2026-05 the ML rule beats equal-weight (+0.99 vs +0.59, W=20) but still trails tlb2 (+1.65); blending tlb2 with lgbm ranks dilutes tlb2
+   (+1.28 recent, -1.74 all windows) while raising round-trips from 0.6 to 8.5 per window.
+5. Conclusion: with 47 names and ~2 years of history the data is too small and noisy for a 10-day return model; whatever the features carry is
+   already captured by the hand-built low-vol / low-beta / trend ranking. Not worth pursuing in this form.

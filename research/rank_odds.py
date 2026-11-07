@@ -17,7 +17,7 @@ lb["n"] = lb.StocksTraded.fillna(0).astype(int)
 C = fh.C; R = fh.R; M = fh.M
 syms = [s for s in C.columns if s != "BANPU"]
 starts = [i for i, d in enumerate(C.index) if d >= pd.Timestamp("2024-01-15") and i + fh.DAYS_LEFT <= len(C)]
-ours = fh.run("v3", (), tp_until=10_000)
+ours = fh.run("v3", (), tp_until=10_000, add_w={"DELTA": 0.045, "PTT": 0.044})
 wins, eligible_counts, our_ok = [], [], []
 DRAWS = 2
 for j, i in enumerate(starts):
