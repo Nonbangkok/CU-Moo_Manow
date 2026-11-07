@@ -1,0 +1,81 @@
+[INFO] Created new portfolio for 'Moo_Manow_test'
+[Moo_Manow] 2026-09-08: targets ['BCP', 'BDMS', 'BH', 'CPN', 'EGCO', 'KBANK', 'PTTEP', 'SCB', 'SCC', 'TISCO'] exits [] expo 0.90 dd_known 0.00% limit 0.00% used 0% days_done 0 need_avg 0.53 defer_buy ['BH', 'EGCO', 'PTTEP', 'SCC'] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_test/Moo_Manow_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-09', 'Ret%': -0.666, 'Bench%': 0, 'Excess%': -0.666, 'MDD%': 0, 'BenchMDD%': 0, 'Expo': 0.524, 'Buys': 82, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 4.73, 'n': 6, 'sec': 6.3}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_test/Moo_Manow_test_portfolio.json'
+[Moo_Manow] 2026-09-09: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'KBANK', 'PTTEP', 'SCB', 'SCC', 'TISCO'] exits [] expo 0.90 dd_known 0.00% limit 0.00% used 0% days_done 1 need_avg 0.53 defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_test/Moo_Manow_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-10', 'Ret%': -0.525, 'Bench%': -0.116, 'Excess%': -0.408, 'MDD%': 0, 'BenchMDD%': 0.116, 'Expo': 0.689, 'Buys': 116, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.45, 'n': 10, 'sec': 6.7}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_test/Moo_Manow_test_portfolio.json'
+[Moo_Manow] 2026-09-10: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'KBANK', 'PTTEP', 'SCB', 'SCC', 'TISCO'] exits [] expo 0.90 dd_known 0.00% limit 0.17% used 0% days_done 2 need_avg 0.51 defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_test/Moo_Manow_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-11', 'Ret%': -1.288, 'Bench%': -0.782, 'Excess%': -0.506, 'MDD%': 0.77, 'BenchMDD%': 0.782, 'Expo': 0.744, 'Buys': 116, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.45, 'n': 10, 'sec': 6.6}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_test/Moo_Manow_test_portfolio.json'
+[Moo_Manow] 2026-09-11: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'KBANK', 'PTTEP', 'SCB', 'SCC', 'TISCO'] exits [] expo 0.90 dd_known 0.77% limit 1.17% used 66% days_done 3 need_avg 0.49 defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_test/Moo_Manow_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-14', 'Ret%': -0.804, 'Bench%': -1.172, 'Excess%': 0.368, 'MDD%': 0.77, 'BenchMDD%': 1.172, 'Expo': 0.772, 'Buys': 116, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.45, 'n': 10, 'sec': 6.5}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_test/Moo_Manow_test_portfolio.json'
+[Moo_Manow] 2026-09-14: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'KBANK', 'PTTEP', 'SCB', 'SCC', 'TISCO'] exits [] expo 0.90 dd_known 0.77% limit 1.76% used 44% days_done 4 need_avg 0.47 defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_test/Moo_Manow_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-15', 'Ret%': -0.493, 'Bench%': -1.256, 'Excess%': 0.762, 'MDD%': 0.77, 'BenchMDD%': 1.256, 'Expo': 0.788, 'Buys': 116, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.45, 'n': 10, 'sec': 6.8}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_test/Moo_Manow_test_portfolio.json'
+[Moo_Manow] 2026-09-15: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'KBANK', 'PTTEP', 'SCB', 'SCC', 'TISCO'] exits [] expo 0.90 dd_known 0.77% limit 1.88% used 41% days_done 5 need_avg 0.44 defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_test/Moo_Manow_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-16', 'Ret%': -1.633, 'Bench%': -2.373, 'Excess%': 0.74, 'MDD%': 1.15, 'BenchMDD%': 2.373, 'Expo': 0.801, 'Buys': 118, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.32, 'n': 10, 'sec': 8.2}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_test/Moo_Manow_test_portfolio.json'
+[Moo_Manow] 2026-09-16: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'KBANK', 'PTTEP', 'SCB', 'SCC', 'TISCO'] exits [] expo 0.90 dd_known 1.15% limit 3.56% used 32% days_done 6 need_avg 0.41 defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_test/Moo_Manow_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-17', 'Ret%': -1.237, 'Bench%': -1.227, 'Excess%': -0.01, 'MDD%': 1.15, 'BenchMDD%': 2.373, 'Expo': 0.81, 'Buys': 118, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.32, 'n': 10, 'sec': 6.1}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_test/Moo_Manow_test_portfolio.json'
+[Moo_Manow] 2026-09-17: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'KBANK', 'PTTEP', 'SCB', 'SCC', 'TISCO'] exits [] expo 0.90 dd_known 1.15% limit 3.56% used 32% days_done 7 need_avg 0.38 defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_test/Moo_Manow_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-18', 'Ret%': -1.39, 'Bench%': -1.228, 'Excess%': -0.162, 'MDD%': 1.15, 'BenchMDD%': 2.373, 'Expo': 0.818, 'Buys': 119, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.28, 'n': 10, 'sec': 5.6}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_test/Moo_Manow_test_portfolio.json'
+[Moo_Manow] 2026-09-18: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'KBANK', 'PTTEP', 'SCB', 'SCC', 'TISCO'] exits [] expo 0.90 dd_known 1.15% limit 3.56% used 32% days_done 8 need_avg 0.34 defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_test/Moo_Manow_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-21', 'Ret%': -1.046, 'Bench%': -0.499, 'Excess%': -0.547, 'MDD%': 1.15, 'BenchMDD%': 2.373, 'Expo': 0.814, 'Buys': 129, 'Sells': 17, 'RT': 14, 'EP': -4718.0, 'Cash': 2.19, 'n': 9, 'sec': 6.5}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_test/Moo_Manow_test_portfolio.json'
+[Moo_Manow] 2026-09-21: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'KBANK', 'PTTEP', 'SCB', 'SCC', 'TISCO'] exits [] expo 0.90 dd_known 1.15% limit 3.56% used 32% days_done 9 need_avg 0.30 defer_buy ['BCP'] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_test/Moo_Manow_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-22', 'Ret%': -0.881, 'Bench%': -0.227, 'Excess%': -0.654, 'MDD%': 1.15, 'BenchMDD%': 2.373, 'Expo': 0.809, 'Buys': 131, 'Sells': 19, 'RT': 21, 'EP': -2559.0, 'Cash': 2.27, 'n': 9, 'sec': 6.2}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_test/Moo_Manow_test_portfolio.json'
+[Moo_Manow] 2026-09-22: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'KBANK', 'PTTEP', 'SCB', 'SCC', 'TISCO'] exits [] expo 0.90 dd_known 1.15% limit 3.56% used 32% days_done 10 need_avg 0.25 defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_test/Moo_Manow_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-23', 'Ret%': -0.9, 'Bench%': -0.042, 'Excess%': -0.858, 'MDD%': 1.15, 'BenchMDD%': 2.373, 'Expo': 0.814, 'Buys': 145, 'Sells': 19, 'RT': 21, 'EP': -2559.0, 'Cash': 1.37, 'n': 10, 'sec': 7.1}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_test/Moo_Manow_test_portfolio.json'
+[Moo_Manow] 2026-09-23: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'KBANK', 'PTTEP', 'SCB', 'SCC', 'TISCO'] exits [] expo 0.90 dd_known 1.15% limit 3.56% used 32% days_done 11 need_avg 0.18 defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_test/Moo_Manow_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-24', 'Ret%': -1.166, 'Bench%': -0.526, 'Excess%': -0.639, 'MDD%': 1.15, 'BenchMDD%': 2.373, 'Expo': 0.818, 'Buys': 151, 'Sells': 24, 'RT': 24, 'EP': -1840.0, 'Cash': 1.42, 'n': 10, 'sec': 7.2}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_test/Moo_Manow_test_portfolio.json'
+[Moo_Manow] 2026-09-24: targets ['ADVANC', 'AOT', 'BDMS', 'BH', 'CPN', 'KBANK', 'PTTEP', 'SCB', 'SCC', 'TISCO'] exits ['BCP'] expo 0.90 dd_known 1.15% limit 3.56% used 32% days_done 12 need_avg 0.10 defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_test/Moo_Manow_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-25', 'Ret%': -1.331, 'Bench%': -0.577, 'Excess%': -0.754, 'MDD%': 1.15, 'BenchMDD%': 2.373, 'Expo': 0.821, 'Buys': 161, 'Sells': 29, 'RT': 40, 'EP': -737.0, 'Cash': 1.42, 'n': 10, 'sec': 8.7}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_test/Moo_Manow_test_portfolio.json'
+[Moo_Manow] 2026-09-25: targets ['ADVANC', 'AOT', 'BDMS', 'BH', 'CPN', 'KBANK', 'PTTEP', 'SCB', 'SCC', 'TISCO'] exits [] expo 0.90 dd_known 1.15% limit 3.56% used 32% days_done 13 need_avg -0.01 defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_test/Moo_Manow_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-28', 'Ret%': -1.263, 'Bench%': -0.769, 'Excess%': -0.494, 'MDD%': 1.15, 'BenchMDD%': 2.373, 'Expo': 0.823, 'Buys': 161, 'Sells': 29, 'RT': 40, 'EP': -737.0, 'Cash': 1.42, 'n': 10, 'sec': 7.2}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_test/Moo_Manow_test_portfolio.json'
+[Moo_Manow] 2026-09-28: targets ['ADVANC', 'AOT', 'BDMS', 'BH', 'CPN', 'KBANK', 'PTTEP', 'SCB', 'SCC', 'TISCO'] exits [] expo 0.90 dd_known 1.15% limit 3.56% used 32% days_done 14 need_avg -0.15 defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_test/Moo_Manow_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-29', 'Ret%': -2.092, 'Bench%': -1.625, 'Excess%': -0.467, 'MDD%': 1.61, 'BenchMDD%': 2.373, 'Expo': 0.825, 'Buys': 161, 'Sells': 29, 'RT': 40, 'EP': -737.0, 'Cash': 1.42, 'n': 10, 'sec': 8.5}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_test/Moo_Manow_test_portfolio.json'
+[Moo_Manow] 2026-09-29: targets ['ADVANC', 'AOT', 'BDMS', 'BH', 'CPN', 'KBANK', 'PTTEP', 'SCB', 'SCC', 'TISCO'] exits [] expo 0.90 dd_known 1.61% limit 3.56% used 45% days_done 15 need_avg -0.36 defer_buy [] defer_exit []
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_test/Moo_Manow_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-30', 'Ret%': -4.199, 'Bench%': -4.099, 'Excess%': -0.099, 'MDD%': 3.72, 'BenchMDD%': 4.099, 'Expo': 0.827, 'Buys': 161, 'Sells': 29, 'RT': 40, 'EP': -737.0, 'Cash': 1.42, 'n': 10, 'sec': 13.2}
+      Date   Ret%  Bench%  Excess%  MDD%  BenchMDD%  Expo  Buys  Sells  RT      EP  Cash  n  sec
+2026-09-09 -0.666   0.000   -0.666  0.00      0.000 0.524    82      0   0     0.0  4.73  6  6.3
+2026-09-10 -0.525  -0.116   -0.408  0.00      0.116 0.689   116      0   0     0.0  1.45 10  6.7
+2026-09-11 -1.288  -0.782   -0.506  0.77      0.782 0.744   116      0   0     0.0  1.45 10  6.6
+2026-09-14 -0.804  -1.172    0.368  0.77      1.172 0.772   116      0   0     0.0  1.45 10  6.5
+2026-09-15 -0.493  -1.256    0.762  0.77      1.256 0.788   116      0   0     0.0  1.45 10  6.8
+2026-09-16 -1.633  -2.373    0.740  1.15      2.373 0.801   118      0   0     0.0  1.32 10  8.2
+2026-09-17 -1.237  -1.227   -0.010  1.15      2.373 0.810   118      0   0     0.0  1.32 10  6.1
+2026-09-18 -1.390  -1.228   -0.162  1.15      2.373 0.818   119      0   0     0.0  1.28 10  5.6
+2026-09-21 -1.046  -0.499   -0.547  1.15      2.373 0.814   129     17  14 -4718.0  2.19  9  6.5
+2026-09-22 -0.881  -0.227   -0.654  1.15      2.373 0.809   131     19  21 -2559.0  2.27  9  6.2
+2026-09-23 -0.900  -0.042   -0.858  1.15      2.373 0.814   145     19  21 -2559.0  1.37 10  7.1
+2026-09-24 -1.166  -0.526   -0.639  1.15      2.373 0.818   151     24  24 -1840.0  1.42 10  7.2
+2026-09-25 -1.331  -0.577   -0.754  1.15      2.373 0.821   161     29  40  -737.0  1.42 10  8.7
+2026-09-28 -1.263  -0.769   -0.494  1.15      2.373 0.823   161     29  40  -737.0  1.42 10  7.2
+2026-09-29 -2.092  -1.625   -0.467  1.61      2.373 0.825   161     29  40  -737.0  1.42 10  8.5
+2026-09-30 -4.199  -4.099   -0.099  3.72      4.099 0.827   161     29  40  -737.0  1.42 10 13.2

@@ -4,23 +4,36 @@ from strategy.Strategies_template import Strategy_template
 
 
 class Moo_Manow(Strategy_template):
-    """Trend + low-volatility SET50 basket, held overnight.
+    """Defensive SET50 basket for a 20-day Excess-Return race, held overnight.
 
-    Once a day (from closes up to yesterday) every stock is scored:
-        0.5 * pct-rank(close / SMA100 - 1) + 1.0 * pct-rank(-stdev of 60 daily returns)
-    The portfolio holds the TOP_K best scores. A held stock stays until its
-    rank falls below EXIT_RANK (hysteresis keeps turnover and fees low).
-    About TARGET_EXPOSURE of NAV is invested, split equally.
+    Stock selection (once a day, from closes up to yesterday, via get_historical_data):
+        score = 0.5 * pct-rank(close / SMA100 - 1)        trend
+              + 1.0 * pct-rank(-stdev of 60 daily returns) low volatility
+              + 1.0 * pct-rank(-beta to SET50, 60 days)    low beta
+    The portfolio holds the TOP_K best scores, equal-weighted at TARGET_EXPOSURE of NAV.
+    Hysteresis keeps turnover (and the ~1% round-trip cost) low: a held stock stays while its
+    rank is <= EXIT_RANK; a held stock that is under water stays while rank <= EXIT_RANK_LOSING,
+    because a sale at a loss both pays fees twice and books a losing Round-Trip (the
+    competition needs Expected Payoff > 0). Names whose price step is a large fraction of the
+    price, names with an XD date inside the window (the simulator pays no dividends) and names
+    at risk of leaving SET50 at the December review are never bought.
 
-    Intraday the stock is only bought/sold toward that target, in market IOC
-    orders sized by what the tape can fill. Once a position is built and up
-    TAKE_PROFIT, its oldest lots (about TAKE_PROFIT_FRACTION of it) are sold
-    whole and bought back: the engine only counts a Round-Trip when a FIFO
-    lot is fully closed, so selling an arbitrary share count locks in the
-    gain but not the win. A position down STOP_LOSS is closed.
+    Risk budget (competition rule: Portfolio MaxDD < 1.5 x Benchmark MaxDD, both on end-of-day
+    values since LEAGUE_START): each morning the budget used so far is measured from the SET50
+    closes and the engine's own Max NAV; when most of it is used, the exposure target is cut.
+    The exposure target is never allowed below what is needed to finish the 20 days with an
+    Average Portfolio Exposure >= 50%. Late in the day an intraday estimate of today's SET50
+    close (free-float-weighted proxy of the constituents' last prices) is compared with today's
+    NAV, and if the drawdown is about to breach the limit everything is sold before the close
+    (only end-of-day NAV counts for the drawdown).
 
-    The engine builds one instance per symbol, so the daily ranking is
-    computed once and shared through the class-level _plans cache.
+    Execution: market IOC orders, sized to what the tape can fill, placed every N ticks inside
+    the continuous sessions. Sells may start at the open (prices fade after the opening print);
+    buys start a few minutes later. A position up TAKE_PROFIT has its oldest whole lots sold
+    (each closed lot is a winning Round-Trip); a position down STOP_LOSS is closed.
+
+    The engine builds one instance per symbol; the daily plan is computed once and shared
+    through class-level state.
     """
 
     UNIVERSE = (
@@ -30,35 +43,82 @@ class Moo_Manow(Strategy_template):
         "OSP", "PTT", "PTTEP", "PTTGC", "RATCH", "SCB", "SCC", "SCGP", "TCAP", "TFG",
         "THAI", "TIDLOR", "TISCO", "TOP", "TRUE", "TTB", "TU", "WHA",
     )
+    LEAGUE_START = "2026-11-02"
+    LEAGUE_DAYS = 20
+
+    # --- selection ---
     SMA_DAYS = 100
     VOL_DAYS = 60
+    BETA_DAYS = 60
     W_TREND = 0.5
     W_LOWVOL = 1.0
+    W_LOWBETA = 1.0
     TOP_K = 10
     EXIT_RANK = 18
     EXIT_RANK_LOSING = 30
+    MAX_TICK_FRACTION = 0.005   # skip names whose price step costs more than this per side
+    # Do not buy: expected SET50 deletions at the Dec-2026 review (LH, OSP, TIDLOR, MRDIYT) and
+    # TRUE, which goes XD on 2026-11-13 (0.16 baht the simulator will not pay us).
+    NO_BUY = ("LH", "OSP", "TIDLOR", "MRDIYT", "TRUE")
+    XD_DATES = {"TRUE": "2026-11-13"}
+    XD_SELL_DAYS = 2            # sell a holding this many trading days before its XD date
+
+    # --- exposure and risk budget ---
     TARGET_EXPOSURE = 0.90
+    MIN_AVG_EXPOSURE = 0.53     # rule is 50%; keep a margin
+    EXPO_WHEN_STRETCHED = 0.70  # drawdown budget more than 75% used
+    EXPO_WHEN_CRITICAL = 0.55   # drawdown budget more than 90% used
+    GUARD_FROM = "15:45"
+    GUARD_FRAC = 0.90           # intraday: sell everything if DD > this fraction of the limit
+    GUARD_MIN_DAY_LOSS = 0.30   # ... and today has cost at least this many % of NAV
+
+    # --- execution ---
     TAKE_PROFIT = 0.03
+    TAKE_PROFIT_UNTIL_CUSHION = 10_000.0  # THB of realized Round-Trip P&L; above this no more take-profits
     TAKE_PROFIT_FRACTION = 1 / 3
-    TAKE_PROFIT_MIN_BUILT = 0.8  # no take-profit while still buying the position
-    TAKE_PROFIT_MAX_FRACTION = 0.5  # never sell more than this of a position on a take-profit
-    # One buy order is one FIFO lot; keeping lots small lets a take-profit
-    # close whole lots without dumping most of the position.
-    MAX_BUY_FRACTION = 0.25
+    TAKE_PROFIT_MIN_BUILT = 0.8
+    TAKE_PROFIT_MAX_FRACTION = 0.5
+    MAX_BUY_FRACTION = 0.25     # one buy order is one FIFO lot; keep lots small
     STOP_LOSS = 0.10
+    # A sale at a loss is only allowed while the realized Round-Trip P&L stays positive after it
+    # (Expected Payoff > 0 is a qualification rule); otherwise the position is frozen: kept, never
+    # topped up, and only sold once a take-profit can close its lots at a gain.
+    EP_MARGIN = 500.0           # THB of realized Round-Trip P&L to keep in hand
+    CRASH_1D = 0.06             # do not open a new position in a name that fell this much yesterday ...
+    CRASH_5D = 0.10             # ... or this much over the last 5 days
     TOP_UP_GAP = 0.10
     LOT = 100
     ACT_EVERY_N_TICKS = 20
-    # Every fill pays one price step of slippage (measured ~0.36% a side on
-    # the Sep 2026 tapes), so skip new buys whose step is a large fraction of
-    # the price (mostly cheap stocks).
-    MAX_TICK_FRACTION = 0.005
-    # SET price steps: (price below, tick). The table changes on 2026-11-16.
+    # One-day reversal in SET50 large caps (market-adjusted next-day return about +10 bp after a
+    # down day, -9 bp after an up day): a new buy waits a day after a jump, a planned sale of a
+    # winner waits a day after a slump. Never deferred for more than the day itself.
+    DEFER_MOVE = 0.015
+    SELL_FROM = "10:00"
+    BUY_FROM = "10:10"
+    MORNING_END = "12:28"
+    AFTERNOON_START = "14:32"
+    LAST_ORDER = "16:25"
+
     TICKS_OLD = ((2, 0.01), (5, 0.02), (10, 0.05), (25, 0.10), (100, 0.25), (200, 0.50), (400, 1.00), (1e12, 2.00))
     TICKS_NEW = ((2, 0.01), (10, 0.02), (25, 0.05), (50, 0.10), (100, 0.25), (200, 0.50), (400, 1.00), (1e12, 2.00))
-    NEW_TICKS_AFTER = "2026-11-13"  # last trading day before the new table
+    NEW_TICKS_AFTER = "2026-11-13"  # last trading day before the new table (effective 2026-11-16)
 
-    _plans = {}  # previous trading day -> {"targets": set, "exits": set}
+    # SET50 weights, free-float adjusted, as of 2026-11-06 (KTB and TLI are not tradable here
+    # and are left out). Used only for the intraday estimate of today's index close.
+    INDEX_W = {
+        "DELTA": 0.0893, "PTT": 0.0878, "KBANK": 0.0717, "SCB": 0.0646, "ADVANC": 0.0590, "BBL": 0.0573,
+        "GULF": 0.0495, "BDMS": 0.0446, "CPALL": 0.0433, "AOT": 0.0432, "CPN": 0.0338, "PTTEP": 0.0332,
+        "SCC": 0.0316, "TRUE": 0.0191, "CRC": 0.0183, "BH": 0.0190, "TTB": 0.0156, "PTTGC": 0.0158,
+        "CPF": 0.0132, "KKP": 0.0125, "TISCO": 0.0141, "MINT": 0.0114, "GPSC": 0.0062, "OR": 0.0064,
+        "TOP": 0.0109, "IVL": 0.0073, "MTC": 0.0036, "WHA": 0.0083, "BANPU": 0.0083, "KTC": 0.0067,
+        "BEM": 0.0065, "COM7": 0.0062, "BCP": 0.0052, "HMPRO": 0.0055, "THAI": 0.0106, "SCGP": 0.0050,
+        "AWC": 0.0043, "RATCH": 0.0061, "EGCO": 0.0048, "TCAP": 0.0095, "CCET": 0.0043, "BJC": 0.0034,
+        "OSP": 0.0050, "TU": 0.0054, "LH": 0.0049, "TIDLOR": 0.0044, "TFG": 0.0021, "MRDIYT": 0.0018,
+    }
+
+    _plans = {}        # history key -> plan dict (one per trading day)
+    _last_px = {}      # symbol -> latest price seen today (intraday index proxy)
+    _guard = {"key": None, "sold": False, "checks": 0, "cushion": 0.0}
 
     def __init__(self, handler):
         # The organizer's validator extracts the team name as a literal.
@@ -66,24 +126,35 @@ class Moo_Manow(Strategy_template):
         self.plan = self._daily_plan()
         self.ticks = 0
         self.target_volume = None
-        self.day_done = False  # no more buying today (stop-loss hit)
+        self.day_done = False
         self.took_profit = False
-        self.tp_goal_held = None  # shares to keep after a take-profit still being filled
+        self.tp_goal_held = None
 
+    # ------------------------------------------------------------------ daily plan
     def _daily_plan(self):
-        history = {s: self.handler.get_historical_data(s, self.SMA_DAYS + 1) for s in self.UNIVERSE}
+        n_hist = max(self.SMA_DAYS, self.VOL_DAYS, self.BETA_DAYS) + 1
+        history = {s: self.handler.get_historical_data(s, n_hist) for s in self.UNIVERSE}
+        index = self.handler.get_historical_data("SET50", 260)
         last_dates = [h[-1]["Date"] for h in history.values() if h]
         if not last_dates:
-            return {"targets": set(), "exits": set()}  # no history (CI dry-run)
+            return self._empty_plan()  # no history (CI dry-run)
         key = str(max(last_dates))
         if key in self._plans:
             return self._plans[key]
 
         ticks = self.TICKS_NEW if key[:10] >= self.NEW_TICKS_AFTER else self.TICKS_OLD
-        trend, lowvol, too_coarse = {}, {}, set()
-        last_close = {s: bars[-1]["Close"] for s, bars in history.items() if bars}
+        idx_ret = {}
+        if len(index) > 1:
+            for a, b in zip(index[:-1], index[1:]):
+                if a["Close"] > 0:
+                    idx_ret[str(b["Date"])] = b["Close"] / a["Close"] - 1
+
+        trend, lowvol, lowbeta, too_coarse, last_close, ret1, ret5 = {}, {}, {}, set(), {}, {}, {}
         for symbol, bars in history.items():
-            if len(bars) < self.SMA_DAYS + 1 or str(bars[-1]["Date"]) != key:
+            if not bars:
+                continue
+            last_close[symbol] = bars[-1]["Close"]
+            if len(bars) < n_hist or str(bars[-1]["Date"]) != key:
                 continue
             closes = np.array([b["Close"] for b in bars], dtype=float)
             if not (closes > 0).all():
@@ -91,89 +162,231 @@ class Moo_Manow(Strategy_template):
             tick = next(t for below, t in ticks if closes[-1] < below)
             if tick / closes[-1] > self.MAX_TICK_FRACTION:
                 too_coarse.add(symbol)
+            ret1[symbol] = closes[-1] / closes[-2] - 1
+            ret5[symbol] = closes[-1] / closes[-6] - 1
             trend[symbol] = closes[-1] / closes[-self.SMA_DAYS:].mean() - 1
-            returns = np.diff(closes[-(self.VOL_DAYS + 1):]) / closes[-(self.VOL_DAYS + 1):-1]
-            lowvol[symbol] = -returns.std()
+            returns = closes[1:] / closes[:-1] - 1
+            lowvol[symbol] = -returns[-self.VOL_DAYS:].std()
+            pairs = [(returns[i], idx_ret[str(bars[i + 1]["Date"])])
+                     for i in range(len(returns) - self.BETA_DAYS, len(returns)) if str(bars[i + 1]["Date"]) in idx_ret]
+            if len(pairs) >= 30:
+                x = np.array([p[1] for p in pairs]); y = np.array([p[0] for p in pairs])
+                var = x.var()
+                lowbeta[symbol] = -(((x - x.mean()) * (y - y.mean())).mean() / var if var > 0 else 1.0)
+            else:
+                lowbeta[symbol] = -1.0
 
         symbols = list(trend)
         n = len(symbols)
         score = {s: 0.0 for s in symbols}
-        for weight, values in ((self.W_TREND, trend), (self.W_LOWVOL, lowvol)):
+        for weight, values in ((self.W_TREND, trend), (self.W_LOWVOL, lowvol), (self.W_LOWBETA, lowbeta)):
             for position, s in enumerate(sorted(symbols, key=values.get)):
                 score[s] += weight * (position + 1) / n
         ranked = sorted(symbols, key=score.get, reverse=True)
         rank = {s: i + 1 for i, s in enumerate(ranked)}
 
-        targets, held = set(), set()
+        # --- portfolio state (from the engine) ---
+        info = self.handler.get_portfolio_info()
+        cash = float(info["Cash Balance"])
+        held, held_value, losing, loss_thb = set(), 0.0, set(), {}
         for row in self.handler.get_all_stocks_info():
             symbol = row["Symbol"]
-            held.add(symbol)
-            # Selling at a loss also pays fees twice, so a losing position
-            # gets more room before it is swapped out.
             lots = self.handler.get_stock_by_symbol(symbol)
             volume = sum(lot.get_actual_vol() for lot in lots)
-            cost = sum(lot.get_buy_price() * lot.get_actual_vol() for lot in lots) / volume if volume else 0
-            losing = symbol in last_close and last_close[symbol] < cost
-            if rank.get(symbol, n + 1) <= (self.EXIT_RANK_LOSING if losing else self.EXIT_RANK):
+            if volume <= 0:
+                continue
+            held.add(symbol)
+            price = last_close.get(symbol, row["Market Price"])
+            held_value += volume * price
+            cost = sum(lot.get_buy_price() * lot.get_actual_vol() for lot in lots) / volume
+            if price < cost:
+                losing.add(symbol)
+                loss_thb[symbol] = (price * (1 - 0.00157 * 1.07) - cost) * volume
+        nav = cash + held_value
+        rt_cushion = float(info["Expected Payoff"] or 0.0) * int(info["Round-Trip Count"] or 0)
+
+        # --- risk budget: benchmark max drawdown since the league started ---
+        bench = [b["Close"] for b in index if str(b["Date"]) >= self.LEAGUE_START]
+        bench_mdd = self._max_dd(bench)
+        max_nav = info["Max NAV"] or nav
+        dd_known = max(info["Previous Day Max DD (%)"] or 0.0, (max_nav - nav) / max_nav * 100 if max_nav else 0.0)
+        limit = 1.5 * bench_mdd
+        # No benchmark drawdown yet means no budget at all: stay light until the index dips.
+        used = dd_known / limit if limit > 0 else (1.0 if dd_known > 0 else 0.0)
+        days_done = len(bench)
+        days_left = max(self.LEAGUE_DAYS - days_done, 1)
+        expo_sum = float(info["Average Exposure"] or 0.0) * days_done
+        need_avg = (self.MIN_AVG_EXPOSURE * self.LEAGUE_DAYS - expo_sum) / days_left
+
+        exposure = self.TARGET_EXPOSURE
+        if used > 0.90:
+            exposure = self.EXPO_WHEN_CRITICAL
+        elif used > 0.75:
+            exposure = self.EXPO_WHEN_STRETCHED
+        exposure = min(max(exposure, need_avg), 1.0)
+
+        # --- targets with hysteresis ---
+        xd_soon = {s for s, d in self.XD_DATES.items() if key < d <= self._add_days(key, self.XD_SELL_DAYS + 3)}
+        targets, frozen = set(), set()
+        for symbol in held:
+            if symbol in xd_soon:
+                continue
+            limit_rank = self.EXIT_RANK_LOSING if symbol in losing else self.EXIT_RANK
+            if rank.get(symbol, n + 1) <= limit_rank:
                 targets.add(symbol)
+            elif symbol in losing and rt_cushion + loss_thb.get(symbol, 0.0) < self.EP_MARGIN:
+                targets.add(symbol); frozen.add(symbol)
+        crashed = {s for s in ret1 if ret1[s] < -self.CRASH_1D or ret5.get(s, 0.0) < -self.CRASH_5D}
         for s in ranked:
             if len(targets) >= self.TOP_K:
                 break
-            if s not in too_coarse:
-                targets.add(s)
-        plan = {"targets": targets, "exits": held - targets}
-        self._plans.clear()  # keep only today's plan
+            if s in targets or s in too_coarse or s in self.NO_BUY or s in xd_soon or s in crashed:
+                continue
+            targets.add(s)
+
+        exits = held - targets
+        defer_buy = {s for s in targets - held if ret1.get(s, 0.0) > self.DEFER_MOVE}
+        defer_exit = {s for s in exits if s not in losing and ret1.get(s, 0.0) < -self.DEFER_MOVE}
+        plan = {
+            "key": key, "targets": targets, "exits": exits, "defer_buy": defer_buy, "defer_exit": defer_exit,
+            "frozen": frozen, "rt_cushion": rt_cushion, "nav": nav, "exposure": exposure,
+            "slot": nav * exposure / self.TOP_K, "max_nav": max_nav, "dd_known": dd_known,
+            "bench": bench, "bench_mdd": bench_mdd, "limit": limit, "used": used,
+            "days_done": days_done, "need_avg": need_avg, "prev_close": last_close,
+            "idx_prev": bench[-1] if bench else None,
+            "rank": {s: rank.get(s) for s in held | targets},
+        }
+        self._plans.clear()
         self._plans[key] = plan
+        Moo_Manow._last_px = {}
+        Moo_Manow._guard = {"key": key, "sold": False, "checks": 0, "cushion": rt_cushion}
+        print(f"[Moo_Manow] {key}: targets {sorted(targets)} exits {sorted(plan['exits'])} "
+              f"expo {exposure:.2f} dd_known {dd_known:.2f}% limit {limit:.2f}% used {used:.0%} "
+              f"days_done {days_done} need_avg {need_avg:.2f} rt_cushion {rt_cushion:.0f} frozen {sorted(frozen)} "
+              f"defer_buy {sorted(defer_buy)} defer_exit {sorted(defer_exit)}")
         return plan
+
+    def _empty_plan(self):
+        return {"key": None, "targets": set(), "exits": set(), "defer_buy": set(), "defer_exit": set(), "frozen": set(), "rt_cushion": 0.0, "nav": 0.0, "exposure": 0.0, "slot": 0.0,
+                "max_nav": 0.0, "dd_known": 0.0, "bench": [], "bench_mdd": 0.0, "limit": 0.0, "used": 0.0,
+                "days_done": 0, "need_avg": 0.0, "prev_close": {}, "idx_prev": None, "rank": {}}
+
+    @staticmethod
+    def _max_dd(closes):
+        peak = trough = None
+        dd = 0.0
+        for c in closes:
+            if peak is None or c > peak:
+                peak = trough = c
+            elif c < trough:
+                trough = c
+            if peak:
+                dd = max(dd, (peak - trough) / peak * 100)
+        return dd
+
+    @staticmethod
+    def _add_days(date, n):
+        """Calendar-date arithmetic without importing datetime: crude but only used for a few days."""
+        y, m, d = int(date[:4]), int(date[5:7]), int(date[8:10])
+        days_in = [31, 29 if y % 4 == 0 else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+        d += n
+        while d > days_in[m - 1]:
+            d -= days_in[m - 1]; m += 1
+            if m > 12:
+                m = 1; y += 1
+        return f"{y:04d}-{m:02d}-{d:02d}"
 
     @staticmethod
     def _oldest_whole_lots(lots, want, limit):
-        """Shares in the oldest lots whose total first reaches `want` without
-        passing `limit` (at least one lot). The engine sells FIFO, so selling
-        exactly this many closes those lots in full and each one counts as a
-        Round-Trip."""
-        total = 0
+        """(shares, highest unit cost) of the oldest lots whose total first reaches `want`
+        without passing `limit` (at least one lot). The engine sells FIFO, so selling exactly
+        this many closes those lots in full and each one counts as a Round-Trip."""
+        total, top_cost = 0, 0.0
         for lot in sorted(lots, key=lambda lot: lot.buy_time):
             if total and total + lot.get_actual_vol() > limit:
                 break
             total += lot.get_actual_vol()
+            top_cost = max(top_cost, lot.get_buy_price())
             if total >= want:
                 break
-        return total
+        return total, top_cost
 
+    # ------------------------------------------------------------------ intraday guard
+    def _check_guard(self):
+        """Estimate today's benchmark close from the constituents' last prices and sell
+        everything if the end-of-day drawdown would breach the competition limit."""
+        plan = self.plan
+        guard = Moo_Manow._guard
+        if guard["sold"] or plan["idx_prev"] is None or not plan["bench"]:
+            return
+        guard["checks"] += 1
+        wsum, rsum = 0.0, 0.0
+        for s, px in Moo_Manow._last_px.items():
+            prev = plan["prev_close"].get(s)
+            w = self.INDEX_W.get(s, 0.0)
+            if prev and prev > 0 and w > 0:
+                wsum += w
+                rsum += w * (px / prev - 1)
+        if wsum < 0.5:
+            return
+        idx_now = plan["idx_prev"] * (1 + rsum / wsum)
+        limit_now = 1.5 * self._max_dd(plan["bench"] + [idx_now])
+        nav_now = self.handler.get_portfolio_info()["Net Asset Value"]
+        if not nav_now or not plan["max_nav"]:
+            return
+        dd_now = (plan["max_nav"] - nav_now) / plan["max_nav"] * 100
+        day_loss = (plan["nav"] - nav_now) / plan["nav"] * 100 if plan["nav"] else 0.0
+        if limit_now > 0 and dd_now > self.GUARD_FRAC * limit_now and day_loss > self.GUARD_MIN_DAY_LOSS:
+            guard["sold"] = True
+            print(f"[Moo_Manow] GUARD: dd {dd_now:.2f}% > {self.GUARD_FRAC:.0%} of limit {limit_now:.2f}% "
+                  f"(index proxy {idx_now:.2f}, day loss {day_loss:.2f}%) -> selling all")
+
+    # ------------------------------------------------------------------ per tick
     def on_data(self, bar):
         symbol = bar["ShareCode"]
-        is_target = symbol in self.plan["targets"]
-        if not is_target and symbol not in self.plan["exits"]:
+        price = bar["Close"]
+        if price > 0:
+            Moo_Manow._last_px[symbol] = price
+        plan = self.plan
+        is_target = symbol in plan["targets"]
+        if not is_target and symbol not in plan["exits"]:
             return
 
         self.ticks += 1
         if self.ticks % self.ACT_EVERY_N_TICKS:
             return
         clock = str(bar["Timestamp"])[11:16]
-        # Continuous trading only: skip auctions and the midday break.
-        if not ("10:00" <= clock < "12:28" or "14:32" <= clock < "16:25"):
+        # Continuous trading only: skip the auctions and the midday break.
+        if not (self.SELL_FROM <= clock < self.MORNING_END or self.AFTERNOON_START <= clock < self.LAST_ORDER):
             return
-        price = bar["Close"]
         if not price > 0:
             return
+
+        if clock >= self.GUARD_FROM and self.ticks % (self.ACT_EVERY_N_TICKS * 3) == 0:
+            self._check_guard()
 
         lots = self.handler.get_stock_by_symbol(symbol)
         held = sum(lot.get_actual_vol() for lot in lots)
 
-        if not is_target or self.day_done:
+        if not is_target or self.day_done or Moo_Manow._guard["sold"]:
+            if symbol in plan["defer_exit"] and not self.day_done and not Moo_Manow._guard["sold"]:
+                return
             if held >= self.LOT:
+                if Moo_Manow._guard["sold"] and is_target and not self.day_done:
+                    # Emergency de-risk: winners go first; a loser is sold only while the realized
+                    # Round-Trip P&L would stay positive (Expected Payoff > 0 is a qualification rule).
+                    cost = sum(lot.get_buy_price() * lot.get_actual_vol() for lot in lots) / held
+                    pnl = (price * (1 - 0.00157 * 1.07) - cost) * held
+                    if pnl < 0 and Moo_Manow._guard["cushion"] + pnl < self.EP_MARGIN:
+                        return
+                    Moo_Manow._guard["cushion"] += pnl
                 self.handler.create_order_at_market(held, "Sell", symbol)
             return
 
         if self.target_volume is None:
-            nav = self.handler.get_portfolio_info()["Net Asset Value"]
-            budget = nav * self.TARGET_EXPOSURE / self.TOP_K
-            self.target_volume = int(budget / price) // self.LOT * self.LOT
+            self.target_volume = int(plan["slot"] / price) // self.LOT * self.LOT
 
         if self.tp_goal_held is not None:
-            # A take-profit sell fills only up to the tick's volume; keep
-            # selling until the planned lots are gone, then allow buying back.
             if held > self.tp_goal_held:
                 self.handler.create_order_at_market(held - self.tp_goal_held, "Sell", symbol)
                 return
@@ -182,24 +395,37 @@ class Moo_Manow(Strategy_template):
         if held >= self.LOT:
             cost = sum(lot.get_buy_price() * lot.get_actual_vol() for lot in lots) / held
             if price <= cost * (1 - self.STOP_LOSS):
-                self.day_done = True
-                self.handler.create_order_at_market(held, "Sell", symbol)
-                return
-            if (not self.took_profit and held >= self.target_volume * self.TAKE_PROFIT_MIN_BUILT
+                loss = (price * (1 - 0.00157 * 1.07) - cost) * held
+                if plan["rt_cushion"] + loss >= self.EP_MARGIN:
+                    self.day_done = True
+                    self.handler.create_order_at_market(held, "Sell", symbol)
+                    return
+            if (not self.took_profit and plan["rt_cushion"] < self.TAKE_PROFIT_UNTIL_CUSHION
+                    and held >= self.target_volume * self.TAKE_PROFIT_MIN_BUILT
                     and price >= cost * (1 + self.TAKE_PROFIT)):
-                volume = self._oldest_whole_lots(lots, held * self.TAKE_PROFIT_FRACTION,
-                                                 held * self.TAKE_PROFIT_MAX_FRACTION)
-                if volume >= self.LOT:
+                volume, top_cost = self._oldest_whole_lots(lots, held * self.TAKE_PROFIT_FRACTION,
+                                                           held * self.TAKE_PROFIT_MAX_FRACTION)
+                if volume >= self.LOT and price * (1 - 0.00157 * 1.07) > top_cost:
                     self.took_profit = True
                     self.tp_goal_held = held - volume
                     self.handler.create_order_at_market(volume, "Sell", symbol)
                     return
 
+        if clock < self.BUY_FROM or symbol in plan["frozen"] or (symbol in plan["defer_buy"] and held < self.LOT):
+            return
+        # Only when this morning's plan cut the exposure target (drawdown budget stretched) is a
+        # position trimmed down to its target; a target that merely shrank with NAV is left alone,
+        # since selling into a falling market books losing Round-Trips for nothing.
+        if plan["exposure"] < self.TARGET_EXPOSURE - 0.05 and held >= self.LOT:
+            excess = held - self.target_volume
+            if excess >= max(self.LOT, self.target_volume * self.TOP_UP_GAP):
+                volume, top_cost = self._oldest_whole_lots(lots, excess, excess)
+                if volume >= self.LOT and price * (1 - 0.00157 * 1.07) > top_cost:
+                    self.handler.create_order_at_market(volume, "Sell", symbol)
+                return
         missing = (self.target_volume - held) // self.LOT * self.LOT
-        # Small top-ups cost fees and pile up tiny lots; only fill real gaps.
         if missing < max(self.LOT, self.target_volume * self.TOP_UP_GAP):
             return
-        # Leave room for slippage and fees; the engine validates exact cost.
         affordable = int(self.handler.get_cash_balance() / (price * 1.01)) // self.LOT * self.LOT
         max_lot = max(self.LOT, int(self.target_volume * self.MAX_BUY_FRACTION) // self.LOT * self.LOT)
         volume = min(missing, affordable, max_lot)

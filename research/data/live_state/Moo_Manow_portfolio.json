@@ -1,0 +1,311 @@
+{
+  "owner": "Moo_Manow",
+  "cashbalance_start": 1217024.51,
+  "cashbalance": 1217024.51,
+  "realized": 2218.0,
+  "stocksList": [
+    {
+      "symbol": "MINT",
+      "buy_price": 20.59979574468085,
+      "actual_vol": 42300,
+      "start_vol": 42300,
+      "buy_time": 1793761834.0,
+      "amount_cost": 871371.36,
+      "market_value": 909450.0,
+      "unrealized": 38078.64,
+      "realized": 582.76,
+      "order_opened_at": null
+    },
+    {
+      "symbol": "ADVANC",
+      "buy_price": 337.6817038461539,
+      "actual_vol": 2600,
+      "start_vol": 2600,
+      "buy_time": 1793761231.0,
+      "amount_cost": 877972.43,
+      "market_value": 889200.0,
+      "unrealized": 11227.57,
+      "realized": 0.0,
+      "order_opened_at": null
+    },
+    {
+      "symbol": "CPN",
+      "buy_price": 64.60835357142857,
+      "actual_vol": 14000,
+      "start_vol": 14000,
+      "buy_time": 1793761212.0,
+      "amount_cost": 904516.95,
+      "market_value": 927500.0,
+      "unrealized": 22983.05,
+      "realized": 0.0,
+      "order_opened_at": null
+    },
+    {
+      "symbol": "BBL",
+      "buy_price": 182.30574081632653,
+      "actual_vol": 4900,
+      "start_vol": 4900,
+      "buy_time": 1793761236.0,
+      "amount_cost": 893298.13,
+      "market_value": 904050.0,
+      "unrealized": 10751.87,
+      "realized": 0.0,
+      "order_opened_at": null
+    },
+    {
+      "symbol": "KBANK",
+      "buy_price": 246.02371388888892,
+      "actual_vol": 3600,
+      "start_vol": 3600,
+      "buy_time": 1793761254.0,
+      "amount_cost": 885685.3700000001,
+      "market_value": 889200.0,
+      "unrealized": 3514.63,
+      "realized": 0.0,
+      "order_opened_at": null
+    },
+    {
+      "symbol": "SCB",
+      "buy_price": 151.75450508474574,
+      "actual_vol": 5900,
+      "start_vol": 5900,
+      "buy_time": 1793761238.0,
+      "amount_cost": 895351.58,
+      "market_value": 896800.0,
+      "unrealized": 1448.4199999999998,
+      "realized": 0.0,
+      "order_opened_at": null
+    },
+    {
+      "symbol": "EGCO",
+      "buy_price": 129.87690454545455,
+      "actual_vol": 6600,
+      "start_vol": 6600,
+      "buy_time": 1793762125.0,
+      "amount_cost": 857187.5700000001,
+      "market_value": 894300.0,
+      "unrealized": 37112.42999999999,
+      "realized": 917.2,
+      "order_opened_at": null
+    },
+    {
+      "symbol": "BH",
+      "buy_price": 196.32926136363636,
+      "actual_vol": 4400,
+      "start_vol": 4400,
+      "buy_time": 1793761296.0,
+      "amount_cost": 863848.75,
+      "market_value": 888800.0,
+      "unrealized": 24951.25,
+      "realized": 0.0,
+      "order_opened_at": null
+    },
+    {
+      "symbol": "TISCO",
+      "buy_price": 125.07781944444444,
+      "actual_vol": 7200,
+      "start_vol": 7200,
+      "buy_time": 1793762412.0,
+      "amount_cost": 900560.2999999999,
+      "market_value": 903600.0,
+      "unrealized": 3039.7000000000003,
+      "realized": 0.0,
+      "order_opened_at": null
+    },
+    {
+      "symbol": "GULF",
+      "buy_price": 60.10079568345324,
+      "actual_vol": 13900,
+      "start_vol": 13900,
+      "buy_time": 1793761419.0,
+      "amount_cost": 835401.06,
+      "market_value": 868750.0,
+      "unrealized": 33348.94,
+      "realized": 309.09,
+      "order_opened_at": null
+    }
+  ],
+  "round_trips": [
+    {
+      "symbol": "X",
+      "opened_at_order": null,
+      "closed_at_order": null,
+      "open_volume": 100,
+      "open_timestamp": 0,
+      "close_timestamp": "2026-11-02",
+      "realized_pnl": -184.77,
+      "outcome": "loss"
+    },
+    {
+      "symbol": "X",
+      "opened_at_order": null,
+      "closed_at_order": null,
+      "open_volume": 100,
+      "open_timestamp": 0,
+      "close_timestamp": "2026-11-02",
+      "realized_pnl": -184.77,
+      "outcome": "loss"
+    },
+    {
+      "symbol": "X",
+      "opened_at_order": null,
+      "closed_at_order": null,
+      "open_volume": 100,
+      "open_timestamp": 0,
+      "close_timestamp": "2026-11-02",
+      "realized_pnl": -184.77,
+      "outcome": "loss"
+    },
+    {
+      "symbol": "X",
+      "opened_at_order": null,
+      "closed_at_order": null,
+      "open_volume": 100,
+      "open_timestamp": 0,
+      "close_timestamp": "2026-11-02",
+      "realized_pnl": -184.77,
+      "outcome": "loss"
+    },
+    {
+      "symbol": "X",
+      "opened_at_order": null,
+      "closed_at_order": null,
+      "open_volume": 100,
+      "open_timestamp": 0,
+      "close_timestamp": "2026-11-02",
+      "realized_pnl": -184.77,
+      "outcome": "loss"
+    },
+    {
+      "symbol": "X",
+      "opened_at_order": null,
+      "closed_at_order": null,
+      "open_volume": 100,
+      "open_timestamp": 0,
+      "close_timestamp": "2026-11-03",
+      "realized_pnl": -150.0,
+      "outcome": "loss"
+    },
+    {
+      "symbol": "X",
+      "opened_at_order": null,
+      "closed_at_order": null,
+      "open_volume": 100,
+      "open_timestamp": 0,
+      "close_timestamp": "2026-11-03",
+      "realized_pnl": -150.0,
+      "outcome": "loss"
+    },
+    {
+      "symbol": "X",
+      "opened_at_order": null,
+      "closed_at_order": null,
+      "open_volume": 100,
+      "open_timestamp": 0,
+      "close_timestamp": "2026-11-03",
+      "realized_pnl": -150.0,
+      "outcome": "loss"
+    },
+    {
+      "symbol": "X",
+      "opened_at_order": null,
+      "closed_at_order": null,
+      "open_volume": 100,
+      "open_timestamp": 0,
+      "close_timestamp": "2026-11-03",
+      "realized_pnl": -150.0,
+      "outcome": "loss"
+    },
+    {
+      "symbol": "X",
+      "opened_at_order": null,
+      "closed_at_order": null,
+      "open_volume": 100,
+      "open_timestamp": 0,
+      "close_timestamp": "2026-11-03",
+      "realized_pnl": 201.79,
+      "outcome": "win"
+    },
+    {
+      "symbol": "X",
+      "opened_at_order": null,
+      "closed_at_order": null,
+      "open_volume": 100,
+      "open_timestamp": 0,
+      "close_timestamp": "2026-11-05",
+      "realized_pnl": 346.2,
+      "outcome": "win"
+    },
+    {
+      "symbol": "X",
+      "opened_at_order": null,
+      "closed_at_order": null,
+      "open_volume": 100,
+      "open_timestamp": 0,
+      "close_timestamp": "2026-11-05",
+      "realized_pnl": 346.2,
+      "outcome": "win"
+    },
+    {
+      "symbol": "X",
+      "opened_at_order": null,
+      "closed_at_order": null,
+      "open_volume": 100,
+      "open_timestamp": 0,
+      "close_timestamp": "2026-11-05",
+      "realized_pnl": 346.2,
+      "outcome": "win"
+    },
+    {
+      "symbol": "X",
+      "opened_at_order": null,
+      "closed_at_order": null,
+      "open_volume": 100,
+      "open_timestamp": 0,
+      "close_timestamp": "2026-11-05",
+      "realized_pnl": 346.2,
+      "outcome": "win"
+    },
+    {
+      "symbol": "X",
+      "opened_at_order": null,
+      "closed_at_order": null,
+      "open_volume": 100,
+      "open_timestamp": 0,
+      "close_timestamp": "2026-11-05",
+      "realized_pnl": 346.2,
+      "outcome": "win"
+    }
+  ],
+  "buy_order_count": 63,
+  "sell_order_count": 15,
+  "daily_snapshots": [
+    {
+      "date": "2026-11-02",
+      "nav": 9999076.15,
+      "invested_value": 0.0,
+      "cash_balance": 9999076.15
+    },
+    {
+      "date": "2026-11-03",
+      "nav": 9998677.94,
+      "invested_value": 0.0,
+      "cash_balance": 9998677.94
+    },
+    {
+      "date": "2026-11-04",
+      "nav": 10054248.02,
+      "invested_value": 8964110.0,
+      "cash_balance": 1090138.02
+    },
+    {
+      "date": "2026-11-05",
+      "nav": 10188674.51,
+      "invested_value": 8971650.0,
+      "cash_balance": 1217024.51
+    }
+  ],
+  "prevousDay_maxDD": 0.0,
+  "max_nav": 10188674.51,
+  "min_nav": 10188674.51
+}

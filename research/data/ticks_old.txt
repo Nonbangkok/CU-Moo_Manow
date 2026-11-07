@@ -1,0 +1,65 @@
+[INFO] Created new portfolio for 'Moo_Manow_v2_test'
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-09', 'Ret%': -0.608, 'Bench%': 0, 'Excess%': -0.608, 'MDD%': 0, 'BenchMDD%': 0, 'Expo': 0.867, 'Buys': 105, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.32, 'n': 10, 'sec': 10.8}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolio.json'
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-10', 'Ret%': -0.459, 'Bench%': -0.116, 'Excess%': -0.342, 'MDD%': 0, 'BenchMDD%': 0.116, 'Expo': 0.867, 'Buys': 105, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.32, 'n': 10, 'sec': 5.9}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolio.json'
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-11', 'Ret%': -0.887, 'Bench%': -0.782, 'Excess%': -0.105, 'MDD%': 0.43, 'BenchMDD%': 0.782, 'Expo': 0.867, 'Buys': 105, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.32, 'n': 10, 'sec': 6.2}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolio.json'
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-14', 'Ret%': -1.013, 'Bench%': -1.172, 'Excess%': 0.159, 'MDD%': 0.56, 'BenchMDD%': 1.172, 'Expo': 0.867, 'Buys': 105, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.32, 'n': 10, 'sec': 6.3}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolio.json'
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-15', 'Ret%': -0.901, 'Bench%': -1.256, 'Excess%': 0.355, 'MDD%': 0.56, 'BenchMDD%': 1.256, 'Expo': 0.867, 'Buys': 105, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.32, 'n': 10, 'sec': 6.1}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolio.json'
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-16', 'Ret%': -1.707, 'Bench%': -2.373, 'Excess%': 0.666, 'MDD%': 1.25, 'BenchMDD%': 2.373, 'Expo': 0.866, 'Buys': 105, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.32, 'n': 10, 'sec': 6.8}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolio.json'
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-17', 'Ret%': -1.028, 'Bench%': -1.227, 'Excess%': 0.199, 'MDD%': 1.25, 'BenchMDD%': 2.373, 'Expo': 0.866, 'Buys': 105, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.32, 'n': 10, 'sec': 5.4}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolio.json'
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-18', 'Ret%': -0.868, 'Bench%': -1.228, 'Excess%': 0.36, 'MDD%': 1.25, 'BenchMDD%': 2.373, 'Expo': 0.866, 'Buys': 105, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 1.32, 'n': 10, 'sec': 5.3}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolio.json'
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-21', 'Ret%': -0.406, 'Bench%': -0.499, 'Excess%': 0.093, 'MDD%': 1.25, 'BenchMDD%': 2.373, 'Expo': 0.865, 'Buys': 109, 'Sells': 2, 'RT': 9, 'EP': 1347.0, 'Cash': 1.45, 'n': 10, 'sec': 6.7}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolio.json'
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-22', 'Ret%': -0.474, 'Bench%': -0.227, 'Excess%': -0.247, 'MDD%': 1.25, 'BenchMDD%': 2.373, 'Expo': 0.865, 'Buys': 113, 'Sells': 7, 'RT': 14, 'EP': 2268.0, 'Cash': 1.34, 'n': 10, 'sec': 6.4}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolio.json'
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-23', 'Ret%': -0.719, 'Bench%': -0.042, 'Excess%': -0.677, 'MDD%': 1.25, 'BenchMDD%': 2.373, 'Expo': 0.865, 'Buys': 113, 'Sells': 7, 'RT': 14, 'EP': 2268.0, 'Cash': 1.34, 'n': 10, 'sec': 6.1}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolio.json'
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-24', 'Ret%': -1.114, 'Bench%': -0.526, 'Excess%': -0.588, 'MDD%': 1.25, 'BenchMDD%': 2.373, 'Expo': 0.865, 'Buys': 113, 'Sells': 7, 'RT': 14, 'EP': 2268.0, 'Cash': 1.34, 'n': 10, 'sec': 6.1}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolio.json'
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-25', 'Ret%': -1.32, 'Bench%': -0.577, 'Excess%': -0.743, 'MDD%': 1.25, 'BenchMDD%': 2.373, 'Expo': 0.865, 'Buys': 113, 'Sells': 7, 'RT': 14, 'EP': 2268.0, 'Cash': 1.34, 'n': 10, 'sec': 4.7}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolio.json'
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-28', 'Ret%': -1.379, 'Bench%': -0.769, 'Excess%': -0.61, 'MDD%': 1.25, 'BenchMDD%': 2.373, 'Expo': 0.865, 'Buys': 113, 'Sells': 7, 'RT': 14, 'EP': 2268.0, 'Cash': 1.34, 'n': 10, 'sec': 4.5}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolio.json'
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-29', 'Ret%': -2.09, 'Bench%': -1.625, 'Excess%': -0.465, 'MDD%': 1.69, 'BenchMDD%': 2.373, 'Expo': 0.865, 'Buys': 113, 'Sells': 7, 'RT': 14, 'EP': 2268.0, 'Cash': 1.34, 'n': 10, 'sec': 7.7}
+[INFO] Loaded existing portfolio from 'result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolio.json'
+[OK] Summary saved to /Users/nonbangkok/Workspace/CU-Moo_Manow/result/Moo_Manow_v2_test/Moo_Manow_v2_test_portfolios_transaction_summary.csv
+{'Date': '2026-09-30', 'Ret%': -4.182, 'Bench%': -4.099, 'Excess%': -0.083, 'MDD%': 3.79, 'BenchMDD%': 4.099, 'Expo': 0.865, 'Buys': 113, 'Sells': 7, 'RT': 14, 'EP': 2268.0, 'Cash': 1.34, 'n': 10, 'sec': 10.9}
+      Date   Ret%  Bench%  Excess%  MDD%  BenchMDD%  Expo  Buys  Sells  RT     EP  Cash  n  sec
+2026-09-09 -0.608   0.000   -0.608  0.00      0.000 0.867   105      0   0    0.0  1.32 10 10.8
+2026-09-10 -0.459  -0.116   -0.342  0.00      0.116 0.867   105      0   0    0.0  1.32 10  5.9
+2026-09-11 -0.887  -0.782   -0.105  0.43      0.782 0.867   105      0   0    0.0  1.32 10  6.2
+2026-09-14 -1.013  -1.172    0.159  0.56      1.172 0.867   105      0   0    0.0  1.32 10  6.3
+2026-09-15 -0.901  -1.256    0.355  0.56      1.256 0.867   105      0   0    0.0  1.32 10  6.1
+2026-09-16 -1.707  -2.373    0.666  1.25      2.373 0.866   105      0   0    0.0  1.32 10  6.8
+2026-09-17 -1.028  -1.227    0.199  1.25      2.373 0.866   105      0   0    0.0  1.32 10  5.4
+2026-09-18 -0.868  -1.228    0.360  1.25      2.373 0.866   105      0   0    0.0  1.32 10  5.3
+2026-09-21 -0.406  -0.499    0.093  1.25      2.373 0.865   109      2   9 1347.0  1.45 10  6.7
+2026-09-22 -0.474  -0.227   -0.247  1.25      2.373 0.865   113      7  14 2268.0  1.34 10  6.4
+2026-09-23 -0.719  -0.042   -0.677  1.25      2.373 0.865   113      7  14 2268.0  1.34 10  6.1
+2026-09-24 -1.114  -0.526   -0.588  1.25      2.373 0.865   113      7  14 2268.0  1.34 10  6.1
+2026-09-25 -1.320  -0.577   -0.743  1.25      2.373 0.865   113      7  14 2268.0  1.34 10  4.7
+2026-09-28 -1.379  -0.769   -0.610  1.25      2.373 0.865   113      7  14 2268.0  1.34 10  4.5
+2026-09-29 -2.090  -1.625   -0.465  1.69      2.373 0.865   113      7  14 2268.0  1.34 10  7.7
+2026-09-30 -4.182  -4.099   -0.083  3.79      4.099 0.865   113      7  14 2268.0  1.34 10 10.9
