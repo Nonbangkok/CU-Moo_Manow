@@ -54,7 +54,11 @@ class Moo_Manow(Strategy_template):
     W_LOWVOL = 1.0
     W_LOWBETA = 1.0
     TOP_K = 10
-    EXIT_RANK = 18
+    # Late in the league a swap costs ~0.1% of NAV (two commissions + two ticks) against an
+    # unproven edge over the few days left, while the Best Alpha award needs Total Return >= 0.
+    # Winners therefore get the same wide band as losers: only a name that falls past rank 30 is
+    # replaced (GULF and KBANK sat at ranks 18-27 on most days in Oct-Nov 2026).
+    EXIT_RANK = 30
     EXIT_RANK_LOSING = 30
     MAX_TICK_FRACTION = 0.005   # skip names whose price step costs more than this per side
     # Do not buy: expected SET50 deletions at the Dec-2026 review (LH, OSP, TIDLOR, MRDIYT) and
