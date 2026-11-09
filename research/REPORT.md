@@ -192,3 +192,7 @@ guard ไม่ทำงานเท็จ · ผลตรงกับ ticks_v4.
 
 ควรเช็คเช้านี้หลังผล 9 พ.ย. มา: (1) holdings มี DELTA/PTT ตามแผน (2) Return ยัง ≥ 0 (Best Alpha) (3) MDD ไม่เพิ่ม (SET50 บวกวันจันทร์)
 (4) log Actions บรรทัด `[Moo_Manow] 2026-11-09:` ไม่มี frozen/reacted ผิดคาด
+
+ทดสอบเพิ่ม (research/scan5_exit.py → research/data/scan5_exit.txt): tlb2 K10 เทียบ EXIT_RANK 18/24/30/40 และ expo 0.82 บน rolling W=20/15 —
+ex30 ชนะ ex18 ทุกตาราง (W=20 ทุก window: excess −0.44 vs −0.56 · ตั้งแต่ พ.ค.: +1.75 vs +1.58; RT ต่อ window 0.11 vs 0.74)
+ex40 ≈ ex30 · expo 0.82 ให้ excess ต่ำกว่า 0.90 เล็กน้อย (pdd ต่ำกว่า) — ยืนยันการตั้ง EXIT_RANK 30 ใน 86edb0e, ไม่แก้
