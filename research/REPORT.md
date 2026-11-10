@@ -206,3 +206,18 @@ ex40 ≈ ex30 · expo 0.82 ให้ excess ต่ำกว่า 0.90 เล็
 ผลกับเรา: วันแรกปิด 9,999,076 → MDD ช่วง 2–3 พ.ย. จาก 0 เป็น 0.01% · MDD ปัจจุบัน 1.83% วัดจากยอด 10,188,675 ไม่เปลี่ยน · results.csv ที่ push มาคำนวณใหม่แล้ว (Max NAV = 10,000,000 ในแถว 2–3 พ.ย.)
 ผลกับโค้ด: strategy อ่าน `Max NAV` / `Previous Day Max DD (%)` จาก engine โดยตรง (บรรทัด 241–242) → ได้นิยามใหม่อัตโนมัติ ไม่ต้องแก้ · เพดานของเรา 3.83% ใช้ไป 48% เท่าเดิม
 ข้อควรรู้สำหรับ local test: engine ในเครื่องยัง 0.2.7 — run_ticks ที่เริ่มวันแรกต่ำกว่า 10M จะโชว์ MDD ต่ำกว่าของจริงเล็กน้อย จนกว่าจะแตก tradeSim0.2.8.zip ทับ (ไม่กระทบการรันจริง)
+
+### 10.2 อัปเดต engine 0.2.8 + แก้บั๊กราคาขาย (10 พ.ย. 12:30)
+ติดตั้ง tradeSim0.2.8.zip ทับแล้ว (engine, docs, notebook, ข้อมูลรายวันทางการถึง 6 พ.ย.; เก็บ benchmark/SET50.csv ที่ต่อถึง 6 พ.ย. ไว้) ·
+กติกา PDF (KGI_ALGO26_Performance_TH): Best Alpha 3 รางวัล เงื่อนไข Return ≥ 0 และ Excess ≥ 0 จัดอันดับ Excess → Calmar → Return ·
+Best Risk Control 1 รางวัล จัด Calmar → Excess → MDD ต่ำสุด · Most Active (RT) 5 · Precision (Win Rate) 5
+
+รัน 86edb0e บน 0.2.8 (ก.ย. 16 วัน, league start 9 ก.ย.) เจอ **บั๊กจริง**: MDD นับจาก 10M ทำให้วันที่ 2 ของ test งบ DD เต็ม (bench MDD ยัง 0.1%) → ลด exposure เหลือ 0.55 → trim
+"ขายเฉพาะ lot ที่กำไร" แต่เช็คด้วย `price × (1 − fee)` โดยไม่หัก 1 tick ที่ engine บังคับ → BDMS/CPN/BCP (tick 0.4–0.5%) ถูกขายขาดทุน:
+RT 32 ชนะ 11 **แพ้ 21** EP −80 (16 ก.ย.) · บน 0.2.7 ไม่เห็นเพราะ MDD วันแรกเป็น 0
+แก้: `_net_sell(price)` = (price − 1 tick) × (1 − fee) ใช้ในทั้ง 5 จุด (trim, take-profit, stop-loss, guard, loss_thb ตอนวางแผน) — ไม่เปลี่ยนตรรกะอื่น
+ผลหลังแก้ (research/data/ticks_028_fix.txt vs ticks_028.txt): RT 17 **ชนะ 17 แพ้ 0** EP +1,053 (เดิม +480) · Return −4.61 vs −4.64 · MDD เท่ากัน · ตาราง round_trips MATCH ทั้งสองรัน
+ผลกับ live: ตอนนี้ไม่มี trim/guard/stop ทำงาน (used 48%) จึงไม่เปลี่ยนพฤติกรรมวันปกติ แต่ถ้าตลาดลงจน trim/guard ทำงาน จะไม่สร้าง RT ขาดทุนโดยไม่ตั้งใจอีก
+
+Replay จากพอร์ตจริง 9 พ.ย. (research/from_here2.py, 669 เส้นทาง, 14 วันที่เหลือ): ถือเฉย ๆ excess +2.63 / Best-Alpha-eligible 57% ·
+v3 +2.56 / 57% · เปิด take-profit ต่อถึง 40k +2.52 · เพิ่ม OR/CPALL/BDMS +2.33 · เงินสด +1.54 ตก exposure → ไม่มีการเปลี่ยนตะกร้า/exposure ที่ดีกว่าถือ

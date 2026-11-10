@@ -229,7 +229,7 @@ class Moo_Manow(Strategy_template):
             cost = sum(lot.get_buy_price() * lot.get_actual_vol() for lot in lots) / volume
             if price < cost:
                 losing.add(symbol)
-                loss_thb[symbol] = (price * (1 - 0.00157 * 1.07) - cost) * volume
+                loss_thb[symbol] = (self._net_sell(price, ticks) - cost) * volume
         nav = cash + held_value
         rt_cushion = float(info["Expected Payoff"] or 0.0) * int(info["Round-Trip Count"] or 0)
 
@@ -292,6 +292,7 @@ class Moo_Manow(Strategy_template):
             "days_done": days_done, "need_avg": need_avg, "prev_close": last_close,
             "idx_prev": bench[-1] if bench else None,
             "rank": {s: rank.get(s) for s in held | targets},
+            "ticks": ticks,
         }
         self._plans.clear()
         self._plans[key] = plan
@@ -308,6 +309,15 @@ class Moo_Manow(Strategy_template):
         return {"key": None, "targets": set(), "exits": set(), "defer_buy": set(), "defer_exit": set(), "frozen": set(), "rt_cushion": 0.0, "nav": 0.0, "hedge": {}, "exposure": 0.0, "slot": 0.0,
                 "max_nav": 0.0, "dd_known": 0.0, "bench": [], "bench_mdd": 0.0, "limit": 0.0, "used": 0.0,
                 "days_done": 0, "need_avg": 0.0, "prev_close": {}, "idx_prev": None, "rank": {}}
+
+    def _net_sell(self, price, ticks=None):
+        """Cash per share a market sell gets at `price`: one price step below the last price (the
+        engine's slippage rule) less commission and VAT. Comparing the bare price against cost
+        sold cheap names (BDMS, CPN: a step is 0.4-0.5% of the price) at a loss while the code
+        believed it was taking a gain."""
+        ticks = ticks or self.plan.get("ticks") or self.TICKS_OLD
+        step = next(t for below, t in ticks if price < below)
+        return (price - step) * (1 - 0.00157 * 1.07)
 
     @staticmethod
     def _max_dd(closes):
@@ -445,7 +455,7 @@ class Moo_Manow(Strategy_template):
                     # Emergency de-risk: winners go first; a loser is sold only while the realized
                     # Round-Trip P&L would stay positive (Expected Payoff > 0 is a qualification rule).
                     cost = sum(lot.get_buy_price() * lot.get_actual_vol() for lot in lots) / held
-                    pnl = (price * (1 - 0.00157 * 1.07) - cost) * held
+                    pnl = (self._net_sell(price) - cost) * held
                     if pnl < 0 and Moo_Manow._guard["cushion"] + pnl < self.EP_MARGIN:
                         return
                     Moo_Manow._guard["cushion"] += pnl
@@ -465,7 +475,7 @@ class Moo_Manow(Strategy_template):
         if held >= self.LOT:
             cost = sum(lot.get_buy_price() * lot.get_actual_vol() for lot in lots) / held
             if price <= cost * (1 - self.STOP_LOSS):
-                loss = (price * (1 - 0.00157 * 1.07) - cost) * held
+                loss = (self._net_sell(price) - cost) * held
                 if plan["rt_cushion"] + loss >= self.EP_MARGIN:
                     self.day_done = True
                     self.handler.create_order_at_market(held, "Sell", symbol)
@@ -476,7 +486,7 @@ class Moo_Manow(Strategy_template):
                     and price >= cost * (1 + self.TAKE_PROFIT)):
                 volume, top_cost = self._oldest_whole_lots(lots, held * self.TAKE_PROFIT_FRACTION,
                                                            held * self.TAKE_PROFIT_MAX_FRACTION)
-                if volume >= self.LOT and price * (1 - 0.00157 * 1.07) > top_cost:
+                if volume >= self.LOT and self._net_sell(price) > top_cost:
                     self.took_profit = True
                     self.tp_goal_held = held - volume
                     self.handler.create_order_at_market(volume, "Sell", symbol)
@@ -491,7 +501,7 @@ class Moo_Manow(Strategy_template):
             excess = held - self.target_volume
             if excess >= max(self.LOT, self.target_volume * self.TOP_UP_GAP):
                 volume, top_cost = self._oldest_whole_lots(lots, excess, excess)
-                if volume >= self.LOT and price * (1 - 0.00157 * 1.07) > top_cost:
+                if volume >= self.LOT and self._net_sell(price) > top_cost:
                     self.handler.create_order_at_market(volume, "Sell", symbol)
                 return
         missing = (self.target_volume - held) // self.LOT * self.LOT
