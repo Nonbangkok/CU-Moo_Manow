@@ -402,6 +402,8 @@ A Buy (market or limit) shows `Price` = `Market Price` + 1 tick, a Sell `Market 
 | Buy 30,000 and 38,000 in two orders, sell all 68,000 in one order | 2 — two lots closed |
 | Buy 68,000, sell 30,000, keep the rest past the last day | 0 — an open lot never counts |
 
+To see which lot every one of your sells came out of, open `result/<team_name>/round_trips/` after any notebook run (or run the **Round-Trip Table** cell at the end of the notebook). `<team>_rt_check.csv` there should say `MATCH`. Columns: [`round_trip_table.md`](round_trip_table.md).
+
 ### **Accessing information in the `bar` passed to `on_data`**
 
 The `bar` parameter passed to your strategy's on\_data() method is the current (live-updating) OHLCV candlestick for the `timeframe` you chose in `super().__init__()`. See [`timeframe` and the bar resolution `on_data` runs on](#timeframe-and-the-bar-resolution-on_data-runs-on) above for how it behaves tick-to-tick.
@@ -470,7 +472,7 @@ Output:
 - `Expected Payoff` is the average P\&L per completed Round-Trip.
 - `Avg Gain` is the average P\&L of a winning Round-Trip and `Avg Loss` the average size of a losing one's loss, as a **positive** number (`3000`, not `-3000`); breakeven Round-Trips count in neither. Together with `Win Rate` they rebuild `Expected Payoff`: `Win Rate × Avg Gain − Loss Rate × Avg Loss`, where `Loss Rate = 100% − Win Rate`.
 - `Return rate` is the portfolio's return (%) since it started. `Benchmark Return` / `Benchmark Max DD` measure the SET50 index over the same days, and `Excess Return = Return rate − Benchmark Return` (percentage points). All three are **always `None` while the simulation is running** — today's benchmark needs today's closing index level, which a strategy must not see before the day ends. They are filled in once the day is saved, so you see them in the notebook's results (cell 7), never from inside `on_data`.
-- `Max NAV` / `Min NAV` are the **peak and trough behind `Max Drawdown`**, measured on end-of-day NAV only (updated once per day, not per tick). `Min NAV` is the lowest NAV **since the most recent peak**: every new peak resets it to the same value as `Max NAV`, so it is not the all-time low. Earlier drawdowns are not lost — `Max Drawdown (%)` keeps the largest one seen so far. On the first day of a portfolio both equal that day's NAV.
+- `Max NAV` / `Min NAV` are the **peak and trough behind `Max Drawdown`**, measured on end-of-day NAV only (updated once per day, not per tick). `Min NAV` is the lowest NAV **since the most recent peak**: every new peak resets it to the same value as `Max NAV`, so it is not the all-time low. Earlier drawdowns are not lost — `Max Drawdown (%)` keeps the largest one seen so far. The first peak is the 10,000,000 starting capital — the same point `Return rate` counts from — so a portfolio that closes day 1 below 10M already has a drawdown on day 1 (since 0.2.8).
 
 These four (`Round-Trip Count`/`Win Rate`/`Expected Payoff`/`Average Exposure`), together with `Max Drawdown`, are also exactly the metrics used for the qualification criteria when the organizers rank results — see the "Common Criteria" thresholds in [`competitor_guide.md`](competitor_guide.md).
 
@@ -690,7 +692,7 @@ class Example_historical_strategy(Strategy_template):
         for symbol in self.WATCHLIST:
             history = self.handler.get_historical_data(symbol, self.LOOKBACK)
             if len(history) < self.LOOKBACK:
-                continue  # not enough history to compute the SMA (always the case in CI)
+                continue  # not enough history to compute the SMA
             self.sma[symbol] = sum(day["Close"] for day in history) / len(history)
 
     def on_data(self, bar):

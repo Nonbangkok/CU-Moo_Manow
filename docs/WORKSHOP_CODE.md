@@ -336,5 +336,5 @@ class MyStrategy(Strategy_template):
       `Example_historical_strategy.py` ที่มากับ zip ไม่นับ)
 - [ ] ชื่อ class ตรงกับชื่อไฟล์ (`MyStrategy.py` ↔ `class MyStrategy`)
 - [ ] `"MyTeam"` เปลี่ยนเป็นชื่อทีมที่ลงทะเบียนไว้แล้ว
-- [ ] รันใน `TradingSimulation.ipynb` ผ่านแล้ว — **CI ไม่ได้ทดสอบส่วนที่ใช้ข้อมูลย้อนหลัง**
-      (ใน CI `get_historical_data` คืน `[]` เสมอ) CI เขียวจึงไม่ได้แปลว่าตรรกะถูก
+- [ ] รันใน `TradingSimulation.ipynb` ผ่านแล้ว — **CI ใช้ข้อมูลย้อนหลังปลอม**
+      (จับได้แค่ว่าโค้ด error ไหม) CI เขียวจึงไม่ได้แปลว่าตรรกะถูก

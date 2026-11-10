@@ -20,7 +20,7 @@ class Example_historical_strategy(Strategy_template):
         for symbol in self.WATCHLIST:
             history = self.handler.get_historical_data(symbol, self.LOOKBACK)
             if len(history) < self.LOOKBACK:
-                continue  # not enough history to compute the SMA (always the case in CI)
+                continue  # not enough history to compute the SMA
             self.sma[symbol] = sum(day["Close"] for day in history) / len(history)
 
     def on_data(self, bar):
