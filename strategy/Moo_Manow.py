@@ -27,9 +27,13 @@ class Moo_Manow(Strategy_template):
     NAV, and if the drawdown is about to breach the limit everything is sold before the close
     (only end-of-day NAV counts for the drawdown).
 
-    Execution: market IOC orders, sized to what the tape can fill, placed every N ticks inside
-    the continuous sessions. Sells may start at the open (prices fade after the opening print);
-    buys start a few minutes later. A position up TAKE_PROFIT has its oldest whole lots sold
+    Execution: market IOC orders, sized to what the tape can fill, inside the continuous sessions.
+    An order fills one price step beyond the last traded price whichever side that trade was on,
+    and the last price hops between the bid and the ask, so a sell is sent while the last price
+    sits on the upper of the two recent levels and a buy while it sits on the lower one (about
+    15 bp better per side on the September tapes, research/exec_side.py); after SIDE_PATIENCE_MIN
+    minutes without such a tick the order goes anyway. Sells may start at the open (prices fade
+    after the opening print); buys start a few minutes later. A position up TAKE_PROFIT has its oldest whole lots sold
     (each closed lot is a winning Round-Trip); a position down STOP_LOSS is closed.
 
     The engine builds one instance per symbol; the daily plan is computed once and shared
@@ -110,6 +114,8 @@ class Moo_Manow(Strategy_template):
     TOP_UP_GAP = 0.10
     LOT = 100
     ACT_EVERY_N_TICKS = 20
+    SIDE_PATIENCE_MIN = 15      # wait at most this long for the last price to be on the right side
+    NO_WAIT_FROM = "16:10"      # too late in the day to wait for a better tick
     # One-day reversal in SET50 large caps (market-adjusted next-day return about +10 bp after a
     # down day, -9 bp after an up day): a new buy waits a day after a jump, a planned sale of a
     # winner waits a day after a slump. Never deferred for more than the day itself.
@@ -155,6 +161,11 @@ class Moo_Manow(Strategy_template):
         self.day_done = False
         self.took_profit = False
         self.tp_goal_held = None
+        self.prev_px = None     # last price seen for this symbol
+        self.level = 0          # +1: the last price change was up (last trade at the ask side), -1: down
+        self.wait_side = None   # side of the order being worked; evaluated on every favourable tick
+        self.wait_from = None   # clock of the last order sent or of the first deferral
+        self._touched = False
 
     # ------------------------------------------------------------------ daily plan
     def _daily_plan(self):
@@ -432,8 +443,14 @@ class Moo_Manow(Strategy_template):
         if not is_target and symbol not in plan["exits"]:
             return
 
+        if price > 0:
+            if self.prev_px is not None and price != self.prev_px:
+                self.level = 1 if price > self.prev_px else -1
+            self.prev_px = price
         self.ticks += 1
-        if self.ticks % self.ACT_EVERY_N_TICKS:
+        # Every Nth tick, plus every tick whose last price is on the right side for the order in hand.
+        working = self.wait_side is not None and self.level == (1 if self.wait_side == "Sell" else -1)
+        if self.ticks % self.ACT_EVERY_N_TICKS and not working:
             return
         # Continuous trading only: skip the auctions and the midday break.
         if not (self.SELL_FROM <= clock < self.MORNING_END or self.AFTERNOON_START <= clock < self.LAST_ORDER):
@@ -444,6 +461,27 @@ class Moo_Manow(Strategy_template):
         if clock >= self.GUARD_FROM and self.ticks % (self.ACT_EVERY_N_TICKS * 3) == 0:
             self._check_guard(clock)
 
+        self._touched = False
+        self._trade(symbol, price, clock, plan, is_target)
+        if not self._touched:
+            self.wait_side = None  # nothing left to do: back to the every-Nth-tick cadence
+
+    def _send(self, volume, side, symbol, clock, urgent=False):
+        """Place a market order now if the last price is on the favourable side (upper level for a
+        sell, lower for a buy), the wait has run out, or the order is urgent; otherwise keep it
+        in hand for the next favourable tick. Returns True when the order was placed."""
+        self._touched = True
+        if self.wait_side != side:
+            self.wait_side, self.wait_from = side, clock
+        if not urgent and clock < self.NO_WAIT_FROM and self.level != (1 if side == "Sell" else -1):
+            waited = (int(clock[:2]) - int(self.wait_from[:2])) * 60 + int(clock[3:]) - int(self.wait_from[3:])
+            if waited < self.SIDE_PATIENCE_MIN:
+                return False
+        self.wait_from = clock
+        self.handler.create_order_at_market(volume, side, symbol)
+        return True
+
+    def _trade(self, symbol, price, clock, plan, is_target):
         lots = self.handler.get_stock_by_symbol(symbol)
         held = sum(lot.get_actual_vol() for lot in lots)
 
@@ -459,7 +497,7 @@ class Moo_Manow(Strategy_template):
                     if pnl < 0 and Moo_Manow._guard["cushion"] + pnl < self.EP_MARGIN:
                         return
                     Moo_Manow._guard["cushion"] += pnl
-                self.handler.create_order_at_market(held, "Sell", symbol)
+                self._send(held, "Sell", symbol, clock, urgent=Moo_Manow._guard["sold"])
             return
 
         if self.target_volume is None:
@@ -468,7 +506,7 @@ class Moo_Manow(Strategy_template):
 
         if self.tp_goal_held is not None:
             if held > self.tp_goal_held:
-                self.handler.create_order_at_market(held - self.tp_goal_held, "Sell", symbol)
+                self._send(held - self.tp_goal_held, "Sell", symbol, clock)
                 return
             self.tp_goal_held = None
 
@@ -477,8 +515,8 @@ class Moo_Manow(Strategy_template):
             if price <= cost * (1 - self.STOP_LOSS):
                 loss = (self._net_sell(price) - cost) * held
                 if plan["rt_cushion"] + loss >= self.EP_MARGIN:
-                    self.day_done = True
-                    self.handler.create_order_at_market(held, "Sell", symbol)
+                    if self._send(held, "Sell", symbol, clock):
+                        self.day_done = True
                     return
             if (not self.took_profit and plan["rt_cushion"] < self.TAKE_PROFIT_UNTIL_CUSHION
                     and symbol not in plan["hedge"]
@@ -487,9 +525,9 @@ class Moo_Manow(Strategy_template):
                 volume, top_cost = self._oldest_whole_lots(lots, held * self.TAKE_PROFIT_FRACTION,
                                                            held * self.TAKE_PROFIT_MAX_FRACTION)
                 if volume >= self.LOT and self._net_sell(price) > top_cost:
-                    self.took_profit = True
-                    self.tp_goal_held = held - volume
-                    self.handler.create_order_at_market(volume, "Sell", symbol)
+                    if self._send(volume, "Sell", symbol, clock):
+                        self.took_profit = True
+                        self.tp_goal_held = held - volume
                     return
 
         if clock < self.BUY_FROM or symbol in plan["frozen"] or (symbol in plan["defer_buy"] and held < self.LOT):
@@ -502,7 +540,7 @@ class Moo_Manow(Strategy_template):
             if excess >= max(self.LOT, self.target_volume * self.TOP_UP_GAP):
                 volume, top_cost = self._oldest_whole_lots(lots, excess, excess)
                 if volume >= self.LOT and self._net_sell(price) > top_cost:
-                    self.handler.create_order_at_market(volume, "Sell", symbol)
+                    self._send(volume, "Sell", symbol, clock)
                 return
         missing = (self.target_volume - held) // self.LOT * self.LOT
         if missing < max(self.LOT, self.target_volume * self.TOP_UP_GAP):
@@ -511,4 +549,4 @@ class Moo_Manow(Strategy_template):
         max_lot = max(self.LOT, int(self.target_volume * self.MAX_BUY_FRACTION) // self.LOT * self.LOT)
         volume = min(missing, affordable, max_lot)
         if volume >= self.LOT:
-            self.handler.create_order_at_market(volume, "Buy", symbol)
+            self._send(volume, "Buy", symbol, clock)

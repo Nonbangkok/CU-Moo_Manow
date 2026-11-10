@@ -1,0 +1,41 @@
+                bps  bps_med  tick_bps  filled  unfinished  mins
+side rule                                                       
+Buy  any/1    49.27    46.32     42.67     1.0        0.00   0.0
+     any/20   49.08    45.14     42.67     1.0        0.01   8.0
+     side+/1  35.26    35.89     42.67     1.0        0.00   2.0
+     side+/3  39.89    40.31     42.67     1.0        0.00   5.0
+     side/1   34.51    34.81     42.67     1.0        0.00   2.0
+     side/3   37.67    38.70     42.67     1.0        0.00   5.0
+Sell any/1   -29.95   -30.22     42.67     1.0        0.00   0.0
+     any/20  -33.50   -36.43     42.67     1.0        0.01   5.0
+     side+/1 -18.09   -21.10     42.67     1.0        0.00   2.0
+     side+/3 -24.06   -26.62     42.67     1.0        0.00   4.0
+     side/1  -17.04   -18.75     42.67     1.0        0.00   2.0
+     side/3  -21.78   -23.28     42.67     1.0        0.00   4.0
+
+per symbol, improvement of side+/1 over any/20 (bps; positive = better):
+side     Buy  Sell
+sym               
+ADVANC  11.0  11.6
+AOT      6.6  17.9
+BBL      5.6   9.1
+BDMS    15.2  28.4
+BH       2.4  15.5
+CPALL   27.5  16.6
+CPN      6.9   9.5
+DELTA   15.8  19.3
+EGCO    16.7   3.0
+GULF    13.5  20.2
+KBANK   15.3  20.4
+MINT    -0.7  14.4
+OR      28.5   8.7
+PTT     33.1  20.7
+SCB     15.5  11.9
+TISCO    8.2  19.2
+
+per day, improvement of side+/1 over any/20 (bps, mean over symbols; positive = better), and the worst single symbol-day:
+day   2026-09-09  2026-09-10  2026-09-11  2026-09-14  2026-09-15  2026-09-16  2026-09-17  2026-09-18  2026-09-21  2026-09-22  2026-09-23  2026-09-24  2026-09-25  2026-09-28  2026-09-29  2026-09-30
+side                                                                                                                                                                                                
+Buy         12.2        12.6         5.8        14.4        18.0        15.4        17.9         7.4        22.7        24.1        20.1         7.3        13.2        12.6        16.4         0.9
+Sell        16.5        16.1        11.6        22.4        18.8        19.5         9.0        17.9        13.0         9.9        11.6        13.1        19.5        10.9        16.7        20.0
+share of symbol-days better: sell 72%  buy 69%   worst sell -56 bps  worst buy -48 bps   5th pct sell -18 buy -21

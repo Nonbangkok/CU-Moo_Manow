@@ -1,0 +1,99 @@
+[INFO] Created new portfolio for 'v028_side'
+[Moo_Manow] 2026-09-08: targets ['BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'EGCO', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 0.00% limit 0.00% used 0% days_done 0 need_avg 0.53 rt_cushion 0 frozen [] reacted [] defer_buy ['BH', 'EGCO', 'PTTEP', 'SCC'] defer_exit []
+[OK] Summary saved to /media/drasogun/EBA7-F9C5/DraSoGo/Work/CU-Moo_Manow/result/v028_side/v028_side_portfolios_transaction_summary.csv
+{'Date': '2026-09-09', 'Ret%': -0.717, 'Bench%': 0, 'Excess%': -0.717, 'MDD%': 0.72, 'BenchMDD%': 0, 'Expo': 0.548, 'Buys': 106, 'Sells': 0, 'RT': 0, 'EP': 0.0, 'Cash': 4.49, 'n': 8, 'sec': 15.6}
+[INFO] Loaded existing portfolio from 'result/v028_side/v028_side_portfolio.json'
+[Moo_Manow] 2026-09-09: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.55 dd_known 0.72% limit 0.00% used 100% days_done 1 need_avg 0.53 rt_cushion 0 frozen [] reacted [] defer_buy [] defer_exit []
+[OK] Summary saved to /media/drasogun/EBA7-F9C5/DraSoGo/Work/CU-Moo_Manow/result/v028_side/v028_side_portfolios_transaction_summary.csv
+{'Date': '2026-09-10', 'Ret%': -0.623, 'Bench%': -0.116, 'Excess%': -0.506, 'MDD%': 0.72, 'BenchMDD%': 0.116, 'Expo': 0.631, 'Buys': 137, 'Sells': 6, 'RT': 11, 'EP': 179.0, 'Cash': 2.84, 'n': 12, 'sec': 14.4}
+[INFO] Loaded existing portfolio from 'result/v028_side/v028_side_portfolio.json'
+[Moo_Manow] 2026-09-10: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.55 dd_known 0.72% limit 0.17% used 413% days_done 2 need_avg 0.52 rt_cushion 1972 frozen [] reacted [] defer_buy [] defer_exit []
+[Moo_Manow] GUARD: dd 1.02% > 90% of limit 1.03% (index proxy 1075.60, day loss 0.40%) -> selling all
+[OK] Summary saved to /media/drasogun/EBA7-F9C5/DraSoGo/Work/CU-Moo_Manow/result/v028_side/v028_side_portfolios_transaction_summary.csv
+{'Date': '2026-09-11', 'Ret%': -1.173, 'Bench%': -0.782, 'Excess%': -0.391, 'MDD%': 1.17, 'BenchMDD%': 0.782, 'Expo': 0.658, 'Buys': 137, 'Sells': 6, 'RT': 11, 'EP': 179.0, 'Cash': 2.84, 'n': 12, 'sec': 15.2}
+[INFO] Loaded existing portfolio from 'result/v028_side/v028_side_portfolio.json'
+[Moo_Manow] 2026-09-11: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.55 dd_known 1.17% limit 1.17% used 100% days_done 3 need_avg 0.51 rt_cushion 1972 frozen [] reacted [] defer_buy [] defer_exit []
+[OK] Summary saved to /media/drasogun/EBA7-F9C5/DraSoGo/Work/CU-Moo_Manow/result/v028_side/v028_side_portfolios_transaction_summary.csv
+{'Date': '2026-09-14', 'Ret%': -0.982, 'Bench%': -1.172, 'Excess%': 0.19, 'MDD%': 1.17, 'BenchMDD%': 1.172, 'Expo': 0.663, 'Buys': 138, 'Sells': 10, 'RT': 19, 'EP': 144.0, 'Cash': 3.21, 'n': 12, 'sec': 15.4}
+[INFO] Loaded existing portfolio from 'result/v028_side/v028_side_portfolio.json'
+[Moo_Manow] 2026-09-14: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 1.17% limit 1.76% used 67% days_done 4 need_avg 0.50 rt_cushion 2744 frozen [] reacted [] defer_buy [] defer_exit []
+[OK] Summary saved to /media/drasogun/EBA7-F9C5/DraSoGo/Work/CU-Moo_Manow/result/v028_side/v028_side_portfolios_transaction_summary.csv
+{'Date': '2026-09-15', 'Ret%': -1.082, 'Bench%': -1.256, 'Excess%': 0.173, 'MDD%': 1.17, 'BenchMDD%': 1.256, 'Expo': 0.704, 'Buys': 173, 'Sells': 10, 'RT': 19, 'EP': 144.0, 'Cash': 1.28, 'n': 12, 'sec': 19.9}
+[INFO] Loaded existing portfolio from 'result/v028_side/v028_side_portfolio.json'
+[Moo_Manow] 2026-09-15: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 1.17% limit 1.88% used 62% days_done 5 need_avg 0.47 rt_cushion 2744 frozen [] reacted [] defer_buy [] defer_exit []
+[OK] Summary saved to /media/drasogun/EBA7-F9C5/DraSoGo/Work/CU-Moo_Manow/result/v028_side/v028_side_portfolios_transaction_summary.csv
+{'Date': '2026-09-16', 'Ret%': -2.139, 'Bench%': -2.373, 'Excess%': 0.234, 'MDD%': 2.14, 'BenchMDD%': 2.373, 'Expo': 0.732, 'Buys': 173, 'Sells': 10, 'RT': 19, 'EP': 144.0, 'Cash': 1.28, 'n': 12, 'sec': 19.2}
+[INFO] Loaded existing portfolio from 'result/v028_side/v028_side_portfolio.json'
+[Moo_Manow] 2026-09-16: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 2.14% limit 3.56% used 60% days_done 6 need_avg 0.44 rt_cushion 2744 frozen [] reacted [] defer_buy [] defer_exit []
+[OK] Summary saved to /media/drasogun/EBA7-F9C5/DraSoGo/Work/CU-Moo_Manow/result/v028_side/v028_side_portfolios_transaction_summary.csv
+{'Date': '2026-09-17', 'Ret%': -1.638, 'Bench%': -1.227, 'Excess%': -0.411, 'MDD%': 2.14, 'BenchMDD%': 2.373, 'Expo': 0.753, 'Buys': 174, 'Sells': 10, 'RT': 19, 'EP': 144.0, 'Cash': 1.17, 'n': 12, 'sec': 14.6}
+[INFO] Loaded existing portfolio from 'result/v028_side/v028_side_portfolio.json'
+[Moo_Manow] 2026-09-17: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 2.14% limit 3.56% used 60% days_done 7 need_avg 0.41 rt_cushion 2744 frozen [] reacted [] defer_buy [] defer_exit []
+[OK] Summary saved to /media/drasogun/EBA7-F9C5/DraSoGo/Work/CU-Moo_Manow/result/v028_side/v028_side_portfolios_transaction_summary.csv
+{'Date': '2026-09-18', 'Ret%': -1.773, 'Bench%': -1.228, 'Excess%': -0.545, 'MDD%': 2.14, 'BenchMDD%': 2.373, 'Expo': 0.77, 'Buys': 175, 'Sells': 10, 'RT': 19, 'EP': 144.0, 'Cash': 1.13, 'n': 12, 'sec': 15.4}
+[INFO] Loaded existing portfolio from 'result/v028_side/v028_side_portfolio.json'
+[Moo_Manow] 2026-09-18: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 2.14% limit 3.56% used 60% days_done 8 need_avg 0.37 rt_cushion 2744 frozen [] reacted [] defer_buy [] defer_exit []
+[OK] Summary saved to /media/drasogun/EBA7-F9C5/DraSoGo/Work/CU-Moo_Manow/result/v028_side/v028_side_portfolios_transaction_summary.csv
+{'Date': '2026-09-21', 'Ret%': -1.169, 'Bench%': -0.499, 'Excess%': -0.671, 'MDD%': 2.14, 'BenchMDD%': 2.373, 'Expo': 0.782, 'Buys': 183, 'Sells': 13, 'RT': 33, 'EP': 645.0, 'Cash': 1.18, 'n': 12, 'sec': 18.1}
+[INFO] Loaded existing portfolio from 'result/v028_side/v028_side_portfolio.json'
+[Moo_Manow] 2026-09-21: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 2.14% limit 3.56% used 60% days_done 9 need_avg 0.32 rt_cushion 21280 frozen [] reacted [] defer_buy [] defer_exit []
+[OK] Summary saved to /media/drasogun/EBA7-F9C5/DraSoGo/Work/CU-Moo_Manow/result/v028_side/v028_side_portfolios_transaction_summary.csv
+{'Date': '2026-09-22', 'Ret%': -0.858, 'Bench%': -0.227, 'Excess%': -0.631, 'MDD%': 2.14, 'BenchMDD%': 2.373, 'Expo': 0.792, 'Buys': 183, 'Sells': 13, 'RT': 33, 'EP': 645.0, 'Cash': 1.18, 'n': 12, 'sec': 18.4}
+[INFO] Loaded existing portfolio from 'result/v028_side/v028_side_portfolio.json'
+[Moo_Manow] 2026-09-22: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 2.14% limit 3.56% used 60% days_done 10 need_avg 0.27 rt_cushion 21280 frozen [] reacted [] defer_buy [] defer_exit []
+[OK] Summary saved to /media/drasogun/EBA7-F9C5/DraSoGo/Work/CU-Moo_Manow/result/v028_side/v028_side_portfolios_transaction_summary.csv
+{'Date': '2026-09-23', 'Ret%': -0.873, 'Bench%': -0.042, 'Excess%': -0.831, 'MDD%': 2.14, 'BenchMDD%': 2.373, 'Expo': 0.8, 'Buys': 183, 'Sells': 13, 'RT': 33, 'EP': 645.0, 'Cash': 1.18, 'n': 12, 'sec': 17.3}
+[INFO] Loaded existing portfolio from 'result/v028_side/v028_side_portfolio.json'
+[Moo_Manow] 2026-09-23: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 2.14% limit 3.56% used 60% days_done 11 need_avg 0.20 rt_cushion 21280 frozen [] reacted [] defer_buy [] defer_exit []
+[OK] Summary saved to /media/drasogun/EBA7-F9C5/DraSoGo/Work/CU-Moo_Manow/result/v028_side/v028_side_portfolios_transaction_summary.csv
+{'Date': '2026-09-24', 'Ret%': -0.994, 'Bench%': -0.526, 'Excess%': -0.468, 'MDD%': 2.14, 'BenchMDD%': 2.373, 'Expo': 0.808, 'Buys': 184, 'Sells': 13, 'RT': 33, 'EP': 645.0, 'Cash': 1.07, 'n': 12, 'sec': 19.8}
+[INFO] Loaded existing portfolio from 'result/v028_side/v028_side_portfolio.json'
+[Moo_Manow] 2026-09-24: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 2.14% limit 3.56% used 60% days_done 12 need_avg 0.11 rt_cushion 21280 frozen [] reacted [] defer_buy [] defer_exit []
+[OK] Summary saved to /media/drasogun/EBA7-F9C5/DraSoGo/Work/CU-Moo_Manow/result/v028_side/v028_side_portfolios_transaction_summary.csv
+{'Date': '2026-09-25', 'Ret%': -1.128, 'Bench%': -0.577, 'Excess%': -0.551, 'MDD%': 2.14, 'BenchMDD%': 2.373, 'Expo': 0.814, 'Buys': 184, 'Sells': 13, 'RT': 33, 'EP': 645.0, 'Cash': 1.07, 'n': 12, 'sec': 15.0}
+[INFO] Loaded existing portfolio from 'result/v028_side/v028_side_portfolio.json'
+[Moo_Manow] 2026-09-25: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 2.14% limit 3.56% used 60% days_done 13 need_avg 0.00 rt_cushion 21280 frozen [] reacted [] defer_buy [] defer_exit []
+[OK] Summary saved to /media/drasogun/EBA7-F9C5/DraSoGo/Work/CU-Moo_Manow/result/v028_side/v028_side_portfolios_transaction_summary.csv
+{'Date': '2026-09-28', 'Ret%': -1.396, 'Bench%': -0.769, 'Excess%': -0.627, 'MDD%': 2.14, 'BenchMDD%': 2.373, 'Expo': 0.82, 'Buys': 184, 'Sells': 13, 'RT': 33, 'EP': 645.0, 'Cash': 1.07, 'n': 12, 'sec': 15.6}
+[INFO] Loaded existing portfolio from 'result/v028_side/v028_side_portfolio.json'
+[Moo_Manow] 2026-09-28: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 2.14% limit 3.56% used 60% days_done 14 need_avg -0.15 rt_cushion 21280 frozen [] reacted [] defer_buy [] defer_exit []
+[OK] Summary saved to /media/drasogun/EBA7-F9C5/DraSoGo/Work/CU-Moo_Manow/result/v028_side/v028_side_portfolios_transaction_summary.csv
+{'Date': '2026-09-29', 'Ret%': -2.2, 'Bench%': -1.625, 'Excess%': -0.575, 'MDD%': 2.2, 'BenchMDD%': 2.373, 'Expo': 0.824, 'Buys': 184, 'Sells': 13, 'RT': 33, 'EP': 645.0, 'Cash': 1.07, 'n': 12, 'sec': 21.8}
+[INFO] Loaded existing portfolio from 'result/v028_side/v028_side_portfolio.json'
+[Moo_Manow] 2026-09-29: targets ['ADVANC', 'BCP', 'BDMS', 'BH', 'CPN', 'DELTA', 'KBANK', 'PTT', 'PTTEP', 'SCB', 'SCC', 'TISCO'] hedge ['DELTA', 'PTT'] exits [] expo 0.82 dd_known 2.20% limit 3.56% used 62% days_done 15 need_avg -0.35 rt_cushion 21280 frozen [] reacted [] defer_buy [] defer_exit []
+[OK] Summary saved to /media/drasogun/EBA7-F9C5/DraSoGo/Work/CU-Moo_Manow/result/v028_side/v028_side_portfolios_transaction_summary.csv
+{'Date': '2026-09-30', 'Ret%': -4.551, 'Bench%': -4.099, 'Excess%': -0.451, 'MDD%': 4.55, 'BenchMDD%': 4.099, 'Expo': 0.828, 'Buys': 184, 'Sells': 13, 'RT': 33, 'EP': 645.0, 'Cash': 1.07, 'n': 12, 'sec': 33.7}
+      Date   Ret%  Bench%  Excess%  MDD%  BenchMDD%  Expo  Buys  Sells  RT    EP  Cash  n  sec
+2026-09-09 -0.717   0.000   -0.717  0.72      0.000 0.548   106      0   0   0.0  4.49  8 15.6
+2026-09-10 -0.623  -0.116   -0.506  0.72      0.116 0.631   137      6  11 179.0  2.84 12 14.4
+2026-09-11 -1.173  -0.782   -0.391  1.17      0.782 0.658   137      6  11 179.0  2.84 12 15.2
+2026-09-14 -0.982  -1.172    0.190  1.17      1.172 0.663   138     10  19 144.0  3.21 12 15.4
+2026-09-15 -1.082  -1.256    0.173  1.17      1.256 0.704   173     10  19 144.0  1.28 12 19.9
+2026-09-16 -2.139  -2.373    0.234  2.14      2.373 0.732   173     10  19 144.0  1.28 12 19.2
+2026-09-17 -1.638  -1.227   -0.411  2.14      2.373 0.753   174     10  19 144.0  1.17 12 14.6
+2026-09-18 -1.773  -1.228   -0.545  2.14      2.373 0.770   175     10  19 144.0  1.13 12 15.4
+2026-09-21 -1.169  -0.499   -0.671  2.14      2.373 0.782   183     13  33 645.0  1.18 12 18.1
+2026-09-22 -0.858  -0.227   -0.631  2.14      2.373 0.792   183     13  33 645.0  1.18 12 18.4
+2026-09-23 -0.873  -0.042   -0.831  2.14      2.373 0.800   183     13  33 645.0  1.18 12 17.3
+2026-09-24 -0.994  -0.526   -0.468  2.14      2.373 0.808   184     13  33 645.0  1.07 12 19.8
+2026-09-25 -1.128  -0.577   -0.551  2.14      2.373 0.814   184     13  33 645.0  1.07 12 15.0
+2026-09-28 -1.396  -0.769   -0.627  2.14      2.373 0.820   184     13  33 645.0  1.07 12 15.6
+2026-09-29 -2.200  -1.625   -0.575  2.20      2.373 0.824   184     13  33 645.0  1.07 12 21.8
+2026-09-30 -4.551  -4.099   -0.451  4.55      4.099 0.828   184     13  33 645.0  1.07 12 33.7
+exit 0
+Check,Value
+University,CU
+Team,v028_side
+First day,2026-09-09
+Last day,2026-09-24
+Days,8
+Closed lots (table),33
+Closed lots (engine),33
+Open lots (table),151
+Open lots (engine),151
+Lots that differ,0
+Unmatched sell volume,0
+Result,MATCH
+
+   Symbol  Buy orders  Sell orders  Lots  Round-Trips  Win  Loss  Breakeven  Open lots  Realized P&L (closed lots)  Outstanding Volume  Lots held overnight
+12  TOTAL         184           13   184           33   33     0          0        151                    21280.27              107400                  183
