@@ -1,0 +1,46 @@
+state 2026-11-12: NAV 10,168,238 cash 317,853 (3.1%) peak 10,188,675 MDD 1.83  expo sum 6.53/9d  excess +2.14  rivals 40  q_insider 0.5
+turnover = traded value as % of 10M; sells = positions sold (each closes one or more FIFO lots)
+
+=== paths: all
+                policy   n  elig  top1  top3 calmar1 ret_ge0 excess ex_sd ex_q10  ret turnover sells
+                  hold 672 75.4% 38.1% 64.0%   26.7%   80.8%   2.22  1.63   0.46 2.15     0.00  0.00
+               cash_in 672 75.1% 38.5% 64.0%   26.3%   80.5%   2.22  1.64   0.47 2.15     1.97  0.00
+     hedge_full 16 Nov 672 77.1% 38.1% 63.5%   25.7%   79.5%   2.23  1.32   0.81 2.16    16.60  6.12
+hedge_full_cash 16 Nov 672 77.1% 38.6% 64.7%   26.5%   81.1%   2.24  1.54   0.63 2.17     2.55  0.00
+              no_hedge 672 70.7% 35.8% 59.8%   26.3%   80.7%   2.09  2.02  -0.18 2.02     8.52  2.00
+               expo 80 672 75.4% 34.2% 60.4%   26.7%   83.8%   2.08  1.67   0.18 2.00    17.74 10.00
+               expo 70 672 75.9% 32.8% 59.4%   26.8%   85.4%   1.99  1.76   0.04 1.92    27.76 10.00
+     index_like 16 Nov 672 75.0% 30.2% 57.1%   19.9%   76.6%   1.89  0.92   0.85 1.81    89.85 10.00
+
+=== paths: since 2026-05
+                policy   n  elig  top1  top3 calmar1 ret_ge0 excess ex_sd ex_q10  ret turnover sells
+                  hold 125 88.0% 33.2% 61.8%   17.4%   88.8%   2.27  1.34   0.84 2.42     0.00  0.00
+               cash_in 125 87.2% 35.0% 61.8%   17.2%   88.0%   2.28  1.36   0.76 2.43     1.97  0.00
+     hedge_full 16 Nov 125 88.0% 28.8% 54.6%   16.2%   88.0%   2.08  1.02   0.92 2.23    16.67  6.21
+hedge_full_cash 16 Nov 125 89.6% 31.2% 60.6%   17.4%   89.6%   2.24  1.27   0.84 2.39     2.56  0.00
+              no_hedge 125 84.8% 34.8% 63.8%   18.4%   88.0%   2.31  1.63   0.75 2.46     8.51  2.00
+               expo 80 125 91.2% 26.0% 55.2%   18.2%   92.8%   2.04  1.21   0.72 2.19    17.74 10.00
+               expo 70 125 91.2% 23.4% 52.4%   16.6%   93.6%   1.91  1.19   0.54 2.06    27.77 10.00
+     index_like 16 Nov 125 85.6% 19.8% 48.0%   11.8%   86.4%   1.74  0.68   0.88 1.89    89.86  9.99
+
+who takes first place from us (share of all path-draws):
+  hold                   brokeng 14.5%  Set50_Insider 7.1%  maxus_claudius_fablus 3.1%  packmanice 2.7%  RayWill 1.7%  Coracias 1.7%
+  hedge_full 16 Nov      brokeng 14.8%  Set50_Insider 7.0%  maxus_claudius_fablus 3.3%  packmanice 3.0%  RayWill 2.0%  Newton 1.7%
+  index_like 16 Nov      brokeng 16.7%  Set50_Insider 7.8%  maxus_claudius_fablus 4.4%  packmanice 3.4%  RayWill 2.4%  Coracias 2.0%
+
+hold vs market: return change = 0.73 x SET50 change +0.19; excess change = -0.27 x SET50 change +0.19
+return reaches 0 near SET50 996 (-2.3% from 1019.31)
+
+realized round-trip cushion 20,389 THB (EP_MARGIN 500): selling a whole position is refused below
+  ADVANC   8.8% of NAV  close  343.00  avg cost  337.68  sell-all P&L now    +9,734  frozen below  331.59 (-3.3%)
+  CPN      9.2% of NAV  close   67.00  avg cost   64.61  sell-all P&L now   +28,413  frozen below   63.54 (-5.2%)
+  BBL      8.8% of NAV  close  182.00  avg cost  182.31  sell-all P&L now    -5,442  frozen below  179.05 (-1.6%)
+  KBANK    8.7% of NAV  close  246.00  avg cost  246.02  sell-all P&L now    -5,167  frozen below  241.90 (-1.7%)
+  SCB      8.9% of NAV  close  153.00  avg cost  151.75  sell-all P&L now    +2,887  frozen below  149.13 (-2.5%)
+  MINT     9.3% of NAV  close   22.40  avg cost   20.96  sell-all P&L now   +55,261  frozen below   20.62 (-7.9%)
+  EGCO     8.6% of NAV  close  133.00  avg cost  129.88  sell-all P&L now   +15,843  frozen below  127.58 (-4.1%)
+  BH       8.3% of NAV  close  191.00  avg cost  196.33  sell-all P&L now   -27,057  frozen below  192.63 (+0.9%)
+  TISCO    8.9% of NAV  close  125.00  avg cost  125.08  sell-all P&L now    -5,666  frozen below  123.02 (-1.6%)
+  GULF     9.1% of NAV  close   62.75  avg cost   60.89  sell-all P&L now   +22,105  frozen below   59.89 (-4.6%)
+  PTT      4.1% of NAV  close   38.25  avg cost   38.82  sell-all P&L now    -9,593  frozen below   37.30 (-2.5%)
+  DELTA    4.3% of NAV  close  190.00  avg cost  183.46  sell-all P&L now   +13,160  frozen below  175.61 (-7.6%)
