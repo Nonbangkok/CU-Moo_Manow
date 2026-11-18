@@ -62,8 +62,12 @@ class Moo_Manow(Strategy_template):
     # unproven edge over the few days left, while the Best Alpha award needs Total Return >= 0.
     # Winners therefore get the same wide band as losers: only a name that falls past rank 30 is
     # replaced (GULF and KBANK sat at ranks 18-27 on most days in Oct-Nov 2026).
-    EXIT_RANK = 30
-    EXIT_RANK_LOSING = 30
+    # From 19 Nov 2026 (8 days left) rank exits are off: the EP check before a rank exit uses
+    # yesterday's close, not the price actually received, so one exit could turn Expected
+    # Payoff negative on the last days. A rank of 99 is above any SET50 rank, so no held name
+    # is sold for its rank; the hedge, the MDD budget, the guard and the EP-checked stop are unchanged.
+    EXIT_RANK = 99
+    EXIT_RANK_LOSING = 99
     MAX_TICK_FRACTION = 0.005   # skip names whose price step costs more than this per side
     # Do not buy: expected SET50 deletions at the Dec-2026 review (LH, OSP, TIDLOR, MRDIYT) and
     # TRUE, which goes XD on 2026-11-13 (0.16 baht the simulator will not pay us).
