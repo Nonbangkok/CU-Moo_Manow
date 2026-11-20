@@ -1,0 +1,8 @@
+Rank,University,Team,ExcessReturn,PortReturn,PortMaxdrawdown,CalmarRatio,TotalRoundTrip,ProfitableRoundTrip,WinRate,AvgPortExposure,ExpectedPayoff,StocksTraded,FirstRun
+1,MU,DoHeart,2.00%,0.06%,0.04%,1.43,3,1,33.30%,0.77%,-511.84,4,2026-11-02
+2,MU,High_Risk_No_Return,1.76%,-0.18%,0.58%,-0.32,13,0,0.00%,16.26%,-657.37,10,2026-11-02
+3,MU,2_Tua_Baht,1.57%,-0.36%,0.36%,-1.00,29,7,24.10%,2.47%,-451.49,17,2026-11-02
+4,MU,Oggy_and_the_Cockroaches,0.18%,-1.75%,2.10%,-0.84,16,16,100.00%,60.58%,210.74,48,2026-11-02
+5,MU,CeeNo1,0.02%,-1.91%,2.60%,-0.73,0,0,0.00%,78.96%,0.00,47,2026-11-02
+6,MU,YError,-0.58%,-2.51%,2.91%,-0.86,9,9,100.00%,52.10%,22.35,15,2026-11-02
+7,MU,SoloPin,-2.06%,-4.00%,4.07%,-0.98,6,6,100.00%,96.21%,957.76,21,2026-11-02

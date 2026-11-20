@@ -1,0 +1,234 @@
+diff --git a/strategy/Moo_Manow.py b/strategy/Moo_Manow.py
+index bdd694a..4d08a57 100644
+--- a/strategy/Moo_Manow.py
++++ b/strategy/Moo_Manow.py
+@@ -130,6 +130,31 @@ class Moo_Manow(Strategy_template):
+     AFTERNOON_START = "14:02"   # the afternoon auction prints at ~13:57-13:59 in the competition tapes
+     LAST_ORDER = "16:25"
+ 
++    # --- endgame bet, 23-27 Nov 2026 (research/REPORT.md sections 21-22) ---
++    # The 20 Nov close left Total Return below zero and Best Alpha needs Return >= 0, so the last week only pays on
++    # paths that end above zero and above the rivals: the team that trails needs variance, the one ahead needs calm.
++    # Stage 1 (Monday): the four lowest-beta holdings are sold, each sale checked against the Expected-Payoff rule
++    # at the price on the tape, and the proceeds plus the idle cash go into BET_NAME, the most volatile name of the
++    # index. Stage 2 (Wednesday): if the bet is still on and the previous close shows Total Return below the
++    # stage's threshold, every other sellable holding follows. Lock: once a close shows Total Return >=
++    # BET_LOCK_RETURN the bet is sold back to its hedge weight the next morning and nothing is bought again.
++    # If stage 1 did not run on its day (this code reached main after Monday's cut-off), it runs on Tuesday instead.
++    # While the bet is live nothing else is bought, no profit is taken, and the drawdown guard and the morning
++    # exposure cut are off: both would only sell what the bet needs to recover. There is no stop on the bet,
++    # since selling it at a loss would break Expected Payoff > 0.
++    BET_STAGES = (
++        # (last close before the stage's trading day, run only if Total Return % is below this (None = always), holdings sold)
++        ("2026-11-20", None, ("TISCO", "BBL", "KBANK", "SCB")),
++        ("2026-11-24", -0.5, ("TISCO", "BBL", "KBANK", "SCB", "ADVANC", "EGCO", "MINT", "GULF", "CPN")),
++    )
++    BET_RETRY = "2026-11-23"    # stage 1 runs after this close instead if the bet was not built on its own day
++    BET_NAME = "DELTA"
++    BET_LOCK_RETURN = 1.0       # % Total Return at a close
++    BET_MAX_WEIGHT = 0.90       # the bet is never built beyond this fraction of NAV
++    BET_CASH_RESERVE = 0.003    # fraction of NAV left in cash
++    BET_EP_MARGIN = 3000.0      # THB of realized Round-Trip P&L kept in hand through the bet's sales
++    START_CASH = 10_000_000.0
++
+     TICKS_OLD = ((2, 0.01), (5, 0.02), (10, 0.05), (25, 0.10), (100, 0.25), (200, 0.50), (400, 1.00), (1e12, 2.00))
+     TICKS_NEW = ((2, 0.01), (10, 0.02), (25, 0.05), (50, 0.10), (100, 0.25), (200, 0.50), (400, 1.00), (1e12, 2.00))
+     NEW_TICKS_AFTER = "2026-11-13"  # last trading day before the new table (effective 2026-11-16)
+@@ -155,6 +180,7 @@ class Moo_Manow(Strategy_template):
+     # only ever reads prices stamped at or before the clock of the tick it is running on.
+     _px_hist = {}
+     _guard = {"key": None, "sold": False, "checks": 0, "cushion": 0.0}
++    _bet = {"res": {}}  # symbol -> loss (THB, <= 0) reserved by a bet sale that is still being worked
+ 
+     def __init__(self, handler):
+         # The organizer's validator extracts the team name as a literal.
+@@ -248,6 +274,19 @@ class Moo_Manow(Strategy_template):
+         nav = cash + held_value
+         rt_cushion = float(info["Expected Payoff"] or 0.0) * int(info["Round-Trip Count"] or 0)
+ 
++        # endgame bet: which stage, if any, runs today, and whether the bet is to be sold back
++        ret_prev = (nav / self.START_CASH - 1) * 100
++        day = key[:10]
++        bet_live = day >= self.BET_STAGES[0][0] and self.BET_NAME in last_close
++        bet_value = sum(lot.get_actual_vol() for lot in self.handler.get_stock_by_symbol(self.BET_NAME)) * last_close.get(self.BET_NAME, 0.0)
++        bet_on = bet_value > 1.5 * self.HEDGE.get(self.BET_NAME, 0.0) * nav     # built and not yet sold back
++        stage = next((st for st in self.BET_STAGES if st[0] == day), None) if bet_live else None
++        if bet_live and day == self.BET_RETRY and not bet_on and ret_prev < self.BET_LOCK_RETURN:
++            stage = self.BET_STAGES[0]  # no lock can have sold the bet yet, so "not on" means stage 1 never ran
++        bet_entry = stage is not None and (stage[1] is None or (bet_on and ret_prev < stage[1]))
++        bet_exits = {s for s in stage[2] if s in held} if bet_entry else set()
++        bet_lock = bet_live and not bet_entry and bet_on and ret_prev >= self.BET_LOCK_RETURN
++
+         xd_soon_all = {s for s, d in self.XD_DATES.items() if key < d <= self._add_days(key, self.XD_SELL_DAYS + 3)}
+ 
+         # --- risk budget: benchmark max drawdown since the league started ---
+@@ -266,7 +305,9 @@ class Moo_Manow(Strategy_template):
+         hedge = {s: w for s, w in self.HEDGE.items() if s in last_close and s not in xd_soon_all}
+         hedge_w = sum(hedge.values())
+         exposure = self.TARGET_EXPOSURE
+-        if used > 0.90:
++        if bet_live:
++            pass  # no exposure cut while the bet is live
++        elif used > 0.90:
+             exposure = self.EXPO_WHEN_CRITICAL
+         elif used > 0.75:
+             exposure = self.EXPO_WHEN_STRETCHED
+@@ -280,7 +321,7 @@ class Moo_Manow(Strategy_template):
+                    and volratio.get(s, 0.0) >= self.REACTION_VOLUME}
+         targets, frozen = set(), set()
+         for symbol in held:
+-            if symbol in xd_soon or symbol in hedge:
++            if symbol in xd_soon or symbol in hedge or symbol in bet_exits:
+                 continue
+             limit_rank = self.EXIT_RANK_LOSING if symbol in losing else self.EXIT_RANK
+             if rank.get(symbol, n + 1) <= limit_rank and symbol not in reacted:
+@@ -289,7 +330,7 @@ class Moo_Manow(Strategy_template):
+                 targets.add(symbol); frozen.add(symbol)
+         crashed = {s for s in ret1 if ret1[s] < -self.CRASH_1D or ret5.get(s, 0.0) < -self.CRASH_5D}
+         for s in ranked:
+-            if len(targets) >= self.TOP_K:
++            if bet_live or len(targets) >= self.TOP_K:
+                 break
+             if s in targets or s in too_coarse or s in self.NO_BUY or s in xd_soon or s in crashed or s in hedge:
+                 continue
+@@ -298,7 +339,8 @@ class Moo_Manow(Strategy_template):
+ 
+         exits = held - targets
+         defer_buy = {s for s in targets - held - set(hedge) if ret1.get(s, 0.0) > self.DEFER_MOVE}
+-        defer_exit = {s for s in exits if s not in losing and s not in reacted and ret1.get(s, 0.0) < -self.DEFER_MOVE}
++        defer_exit = {s for s in exits if s not in losing and s not in reacted and s not in bet_exits
++                      and ret1.get(s, 0.0) < -self.DEFER_MOVE}
+         plan = {
+             "key": key, "targets": targets, "exits": exits, "defer_buy": defer_buy, "defer_exit": defer_exit,
+             "frozen": frozen, "reacted": reacted, "rt_cushion": rt_cushion, "nav": nav, "exposure": exposure, "hedge": hedge,
+@@ -308,22 +350,26 @@ class Moo_Manow(Strategy_template):
+             "idx_prev": bench[-1] if bench else None,
+             "rank": {s: rank.get(s) for s in held | targets},
+             "ticks": ticks,
++            "bet_live": bet_live, "bet_entry": bet_entry, "bet_exits": bet_exits, "bet_lock": bet_lock, "ret_prev": ret_prev,
+         }
+         self._plans.clear()
+         self._plans[key] = plan
+         Moo_Manow._last_px = {}
+         Moo_Manow._px_hist = {}
+         Moo_Manow._guard = {"key": key, "sold": False, "checks": 0, "cushion": rt_cushion}
++        Moo_Manow._bet = {"res": {}}
+         print(f"[Moo_Manow] {key}: targets {sorted(targets)} hedge {sorted(hedge)} exits {sorted(plan['exits'])} "
+               f"expo {exposure:.2f} dd_known {dd_known:.2f}% limit {limit:.2f}% used {used:.0%} "
+               f"days_done {days_done} need_avg {need_avg:.2f} rt_cushion {rt_cushion:.0f} frozen {sorted(frozen)} "
+-              f"reacted {sorted(reacted)} defer_buy {sorted(defer_buy)} defer_exit {sorted(defer_exit)}")
++              f"reacted {sorted(reacted)} defer_buy {sorted(defer_buy)} defer_exit {sorted(defer_exit)} "
++              f"bet live {bet_live} on {bet_on} entry {bet_entry} exits {sorted(bet_exits)} lock {bet_lock} ret_prev {ret_prev:.2f}%")
+         return plan
+ 
+     def _empty_plan(self):
+         return {"key": None, "targets": set(), "exits": set(), "defer_buy": set(), "defer_exit": set(), "frozen": set(), "rt_cushion": 0.0, "nav": 0.0, "hedge": {}, "exposure": 0.0, "slot": 0.0,
+                 "max_nav": 0.0, "dd_known": 0.0, "bench": [], "bench_mdd": 0.0, "limit": 0.0, "used": 0.0,
+-                "days_done": 0, "need_avg": 0.0, "prev_close": {}, "idx_prev": None, "rank": {}}
++                "days_done": 0, "need_avg": 0.0, "prev_close": {}, "idx_prev": None, "rank": {},
++                "bet_live": False, "bet_entry": False, "bet_exits": set(), "bet_lock": False, "ret_prev": 0.0}
+ 
+     def _net_sell(self, price, ticks=None):
+         """Cash per share a market sell gets at `price`: one price step below the last price (the
+@@ -334,6 +380,49 @@ class Moo_Manow(Strategy_template):
+         step = next(t for below, t in ticks if price < below)
+         return (price - step) * (1 - 0.00157 * 1.07)
+ 
++    def _fifo_pnl(self, lots, volume, price):
++        """Realized P&L of selling `volume` shares at `price` now; the engine closes the oldest lots first."""
++        net, left, pnl = self._net_sell(price), volume, 0.0
++        for lot in sorted(lots, key=lambda lot: lot.buy_time):
++            if left <= 0:
++                break
++            take = min(lot.get_actual_vol(), left)
++            pnl += (net - lot.get_buy_price()) * take
++            left -= take
++        return pnl
++
++    def _bet_room(self, symbol, pnl):
++        """True when a bet sale with realized P&L `pnl` leaves the realized Round-Trip P&L above BET_EP_MARGIN,
++        read from the engine at this moment and less the losses other bet sales in progress have reserved."""
++        reserved = Moo_Manow._bet["res"]
++        if pnl >= 0:
++            reserved.pop(symbol, None)
++            return True
++        info = self.handler.get_portfolio_info()
++        realized = float(info["Expected Payoff"] or 0.0) * int(info["Round-Trip Count"] or 0)
++        others = sum(v for s, v in reserved.items() if s != symbol)
++        if realized + others + pnl < self.BET_EP_MARGIN:
++            reserved.pop(symbol, None)
++            return False
++        reserved[symbol] = pnl
++        return True
++
++    def _trade_bet(self, symbol, price, clock, plan, lots, held):
++        """BET_NAME on a stage day (buy with every baht that comes free) and on a lock day (sell back to the hedge weight)."""
++        if plan["bet_lock"]:
++            sleeve = int(plan["nav"] * plan["hedge"].get(symbol, 0.0) / price) // self.LOT * self.LOT
++            volume = (held - sleeve) // self.LOT * self.LOT
++            if volume >= self.LOT and self._bet_room(symbol, self._fifo_pnl(lots, volume, price)):
++                self._send(volume, "Sell", symbol, clock)
++            return
++        if clock < self.BUY_FROM:
++            return
++        cap = int(plan["nav"] * self.BET_MAX_WEIGHT / price) // self.LOT * self.LOT
++        free = self.handler.get_cash_balance() - plan["nav"] * self.BET_CASH_RESERVE
++        volume = min(cap - held, int(free / (price * 1.01)) // self.LOT * self.LOT)
++        if volume >= self.LOT:
++            self._send(volume, "Buy", symbol, clock)
++
+     @staticmethod
+     def _max_dd(closes):
+         peak = trough = None
+@@ -398,8 +487,8 @@ class Moo_Manow(Strategy_template):
+         end-of-day drawdown would breach the competition limit."""
+         plan = self.plan
+         guard = Moo_Manow._guard
+-        if guard["sold"] or plan["idx_prev"] is None or not plan["bench"]:
+-            return
++        if guard["sold"] or plan["bet_live"] or plan["idx_prev"] is None or not plan["bench"]:
++            return  # (no forced sale while the endgame bet is live)
+         guard["checks"] += 1
+         wsum, rsum, snapshot = 0.0, 0.0, {}
+         for s, w in self.INDEX_W.items():
+@@ -493,6 +582,10 @@ class Moo_Manow(Strategy_template):
+             if symbol in plan["defer_exit"] and not self.day_done and not Moo_Manow._guard["sold"]:
+                 return
+             if held >= self.LOT:
++                if symbol in plan["bet_exits"] and not Moo_Manow._guard["sold"]:
++                    # Endgame bet: a holding sold to fund it goes only while Expected Payoff stays positive at this price.
++                    if not self._bet_room(symbol, self._fifo_pnl(lots, held, price)):
++                        return
+                 if Moo_Manow._guard["sold"] and is_target and not self.day_done:
+                     # Emergency de-risk: winners go first; a loser is sold only while the realized
+                     # Round-Trip P&L would stay positive (Expected Payoff > 0 is a qualification rule).
+@@ -502,6 +595,12 @@ class Moo_Manow(Strategy_template):
+                         return
+                     Moo_Manow._guard["cushion"] += pnl
+                 self._send(held, "Sell", symbol, clock, urgent=Moo_Manow._guard["sold"])
++            elif symbol in plan["bet_exits"]:
++                Moo_Manow._bet["res"].pop(symbol, None)  # sold: the engine's realized P&L carries its loss from here
++            return
++
++        if symbol == self.BET_NAME and (plan["bet_entry"] or plan["bet_lock"]):
++            self._trade_bet(symbol, price, clock, plan, lots, held)
+             return
+ 
+         if self.target_volume is None:
+@@ -523,6 +622,7 @@ class Moo_Manow(Strategy_template):
+                         self.day_done = True
+                     return
+             if (not self.took_profit and plan["rt_cushion"] < self.TAKE_PROFIT_UNTIL_CUSHION
++                    and not plan["bet_live"]  # the bet's sales may dip the cushion; winners are kept for the upside
+                     and symbol not in plan["hedge"]
+                     and held >= self.target_volume * self.TAKE_PROFIT_MIN_BUILT
+                     and price >= cost * (1 + self.TAKE_PROFIT)):
+@@ -546,6 +646,8 @@ class Moo_Manow(Strategy_template):
+                 if volume >= self.LOT and self._net_sell(price) > top_cost:
+                     self._send(volume, "Sell", symbol, clock)
+                 return
++        if plan["bet_live"]:
++            return  # from the first stage on nothing but the bet itself is bought
+         missing = (self.target_volume - held) // self.LOT * self.LOT
+         if missing < max(self.LOT, self.target_volume * self.TOP_UP_GAP):
+             return
