@@ -1,0 +1,1 @@
+993.38  # SET50 close 2026-11-23 (set.or.th, market status OffHour at 16:50:09; high 997.39 low 988.85, value 37.4bn)

@@ -12,6 +12,7 @@ import win_search as w
 from win_search import N, S, SI, SYMS, FEE, step, _execute, rule, chain, vec
 
 J = SI["DELTA"]
+K0 = int(os.environ.get("WIN_K0", "1"))     # first morning a lock or an addition may act: 1 when the bet is built on morning 0, 0 when it is already on
 _T = w.R.shape[0]
 _Hraw = (w.H / w.C.shift(1) - 1).values; _Lraw = (w.L / w.C.shift(1) - 1).values
 _rng = np.random.default_rng(2027)
@@ -140,7 +141,7 @@ def lock_open(lev, name="lk"):
     def fn(k, st):
         P = st["P"]; done = st["mem"].setdefault(name, np.zeros(P, bool))
         keep = _sleeve(st, st["po"])
-        m = (st["ret_c"] >= lev(k, st)) & ~done & (st["sh"][:, J] > 1.5 * keep) & (k >= 1)
+        m = (st["ret_c"] >= lev(k, st)) & ~done & (st["sh"][:, J] > 1.5 * keep) & (k >= K0)
         if not m.any(): return None
         done |= m
         sell_to = st["sh"].copy(); sell_to[:, J] = np.minimum(sell_to[:, J], keep)
@@ -184,7 +185,7 @@ def add_names(cond, names, name="add"):
     """Escalate: sell more holdings into DELTA when cond holds at a close (once)."""
     bw = vec({"DELTA": 1.0}); sf = vec({s: 1.0 for s in names})
     def fn(k, st):
-        if k < 1: return None
+        if k < K0: return None
         P = st["P"]; fired = st["mem"].setdefault(name, np.zeros(P, bool))
         lk = st["mem"].get("lk", np.zeros(P, bool))
         m = ~fired & ~lk & cond(k, st)
@@ -258,7 +259,7 @@ def lock_open2(lev, cash_if=None, skip_if=None, name="lk"):
     """Morning lock with two index-aware switches: skip_if(k, st) -> do not lock on those paths (ride the bet);
     cash_if(k, st) -> on those paths sell everything the EP rule allows, not just DELTA."""
     def fn(k, st):
-        if k < 1: return None
+        if k < K0: return None
         P = st["P"]; done = st["mem"].setdefault(name, np.zeros(P, bool))
         keep = _sleeve(st, st["po"])
         m = (st["ret_c"] >= lev(k, st)) & ~done & (st["sh"][:, J] > 1.5 * keep)

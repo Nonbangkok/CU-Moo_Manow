@@ -15,15 +15,18 @@ team has the same benchmark, so the rank is the rank by Total Return.
 
 Paths: every historical 5-day window since 2024-01-15 (stocks, index, open gaps), optionally shifted so the
 index ends at a chosen 5-day move (each stock gets beta x shift)."""
-import os, sys
+import os, sys, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, pandas as pd
 import bt
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 
 FEE = 0.00157 * 1.07
-N = 5
-TODAY = "2026-11-20"
+# The run can start from a later close: WIN_TODAY = that date, WIN_N = trading days left after it. The closes of every day
+# after 19 Nov come from research/data/set50_last_<date>.csv (column close) and set50_idx_<date>.txt; the book comes from the
+# official holdings.csv / results.csv, or from WIN_STATE (a JSON estimate) while the official files do not cover that day yet.
+N = int(os.environ.get("WIN_N", "5"))
+TODAY = os.environ.get("WIN_TODAY", "2026-11-20")
 BOUNDS = np.array([2, 10, 25, 50, 100, 200, 400.0]); STEPS = np.array([0.01, 0.02, 0.05, 0.10, 0.25, 0.50, 1.00, 2.00])
 def step(p): return STEPS[np.searchsorted(BOUNDS, p, side="right")]
 
@@ -58,14 +61,18 @@ for _j in range(S):
 _rc = pd.read_csv("research/data/set50_closes_2026-11-19.csv").set_index("sym")
 _cols = [c for c in _rc.columns if c.startswith("c1")]
 REC = _rc[_cols].T; REC.index = ["2026-" + c[1:3] + "-" + c[3:] for c in _cols]
-_last = pd.read_csv(f"research/data/set50_last_{TODAY}.csv").set_index("sym")
-REC.loc[TODAY] = _last["c1117"]
+for _d in sorted(f[11:21] for f in os.listdir("research/data") if f.startswith("set50_last_") and f.endswith(".csv") and len(f) == 25):
+    if "2026-11-19" < _d <= TODAY:
+        _l = pd.read_csv(f"research/data/set50_last_{_d}.csv").set_index("sym")
+        REC.loc[_d] = _l["close"] if "close" in _l.columns else _l["c1117"]
 REC = REC.sort_index()[SYMS].astype(float)
 RECRET = REC.pct_change().dropna()                      # index = date, columns = SYMS
 ALLD = ["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-09", "2026-11-10", "2026-11-11",
-        "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20"]
-BENCH = [1024.01, 1015.17, 1020.49, 1018.87, 997.86, 1003.04, 1014.83, 1019.46, 1019.31, 1024.99, 1025.21, 1008.47, 1005.65, 1004.16,
-         float(open(f"research/data/set50_idx_{TODAY}.txt").read().split()[0])]
+        "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19"]
+BENCH = [1024.01, 1015.17, 1020.49, 1018.87, 997.86, 1003.04, 1014.83, 1019.46, 1019.31, 1024.99, 1025.21, 1008.47, 1005.65, 1004.16]
+for _d in sorted(f[10:20] for f in os.listdir("research/data") if f.startswith("set50_idx_") and f.endswith(".txt") and len(f) == 24):
+    if _d <= TODAY: ALLD.append(_d); BENCH.append(float(open(f"research/data/set50_idx_{_d}.txt").read().split()[0]))
+assert ALLD[-1] == TODAY and TODAY in REC.index, f"closes or index level missing for {TODAY}"
 
 def mdd(xs):
     pk = None; d = 0.0
@@ -76,17 +83,25 @@ def mdd(xs):
 BPEAK0 = max(BENCH); BMDD0 = mdd(BENCH)
 
 # ---- our book at the 20 Nov close
-_h = pd.read_csv("holdings.csv"); _h = _h[_h["Daily Ticks Time"] == _h["Daily Ticks Time"].max()]
 SH0 = np.zeros(S); COST0 = np.zeros(S)
-for _, _x in _h.iterrows():
-    SH0[SI[_x.Symbol]] = float(_x["Actual Volume"]); COST0[SI[_x.Symbol]] = float(_x["Average Cost"])
 PXV = REC.loc[TODAY].values.astype(float)
-_res = pd.read_csv("results.csv").iloc[-1]
-CASH0 = float(_res["Cash Balance"]); PEAK0 = float(_res["Max NAV"]); MDD_PREV = float(_res["Portfolio Maximum Drawdown (%)"])
-CUSH0 = float(_res["Expected Payoff"]) * int(_res["Total Round-Trip"])
+_res = pd.read_csv("results.csv").iloc[-1]; RES_DAY = str(_res["Daily Ticks Time"])[:10]
+PEAK0 = float(_res["Max NAV"]); MDD_PREV = float(_res["Portfolio Maximum Drawdown (%)"])
+STATE = os.environ.get("WIN_STATE", "")
+if STATE:                                  # estimated book at the TODAY close: {"book": {sym: [shares, average cost]}, "cash": .., "cushion": ..}
+    _j = json.load(open(STATE))
+    for _s, (_q, _c) in _j["book"].items(): SH0[SI[_s]] = float(_q); COST0[SI[_s]] = float(_c)
+    CASH0 = float(_j["cash"]); CUSH0 = float(_j["cushion"])
+else:
+    _h = pd.read_csv("holdings.csv"); _h = _h[_h["Daily Ticks Time"] == _h["Daily Ticks Time"].max()]
+    for _, _x in _h.iterrows():
+        SH0[SI[_x.Symbol]] = float(_x["Actual Volume"]); COST0[SI[_x.Symbol]] = float(_x["Average Cost"])
+    CASH0 = float(_res["Cash Balance"]); CUSH0 = float(_res["Expected Payoff"]) * int(_res["Total Round-Trip"])
+    if RES_DAY < TODAY: print(f"[win_search] official files end {RES_DAY}: the {TODAY} book assumes no orders since (set WIN_STATE for an estimate)")
 NAV0 = CASH0 + float((SH0 * PXV).sum())
 MDD0 = max(MDD_PREV, (PEAK0 - NAV0) / PEAK0 * 100)
-EXPO_SUM = float(_res["Average Portfolio Exposure"]) * 14 + (NAV0 - CASH0) / NAV0     # 15 days done
+_n_res = sum(1 for _d in ALLD if _d <= RES_DAY)              # days the official average exposure covers
+EXPO_SUM = float(_res["Average Portfolio Exposure"]) * _n_res + (len(ALLD) - _n_res) * (NAV0 - CASH0) / NAV0
 EP_MARGIN = 500.0
 HEDGE = ("DELTA", "PTT")
 NONHEDGE = np.array([s not in HEDGE for s in SYMS])
@@ -269,7 +284,11 @@ def boards():
     return out
 
 
-def rival_table(last="2026-11-19"):
+RIVAL_LAST = os.environ.get("WIN_RIVAL_LAST", "2026-11-20")     # the last official board (20 Nov since 23 Nov; "2026-11-19" reproduces the 20 Nov evening runs)
+
+
+def rival_table(last=None):
+    last = last or RIVAL_LAST
     """One row per rival as of the last board: state, running NAV peak, EOD exposure, and the run of recent days with
     no new round trip and a steady exposure (the days a fixed basket can be fitted on)."""
     B = boards(); ds = sorted(B); rows = []
@@ -330,20 +349,22 @@ class Rivals:
         rng = np.random.default_rng(seed)
         self.tab = rival_table(); self.D = D; self.cfg = []
         r20 = RECRET.loc[TODAY].values; override = override or {}
+        official = RIVAL_LAST >= TODAY          # the board already shows the TODAY close: no estimate of the last day needed
+        rem = N if official else N + 1          # trading days left after the board's date
         for row in self.tab.itertuples():
             baskets, rmse = fit_baskets(row, D, rng)
             for d in range(D):
                 e = row.expo_day
                 if row.team == "Coracias": e = rng.uniform(*coracias_expo)
                 ok = True
-                if (row.expo_avg * row.days + e * (N + 1)) / (row.days + N + 1) < 0.5: ok = False
+                if (row.expo_avg * row.days + e * rem) / (row.days + rem) < 0.5: ok = False
                 if row.rt < 5 and rng.random() >= q_rt: ok = False
                 if row.team == "Coracias":
                     if rng.random() >= p_coracias_ep: ok = False
                 elif row.ep <= 0 and rng.random() >= (0.4 if row.rt == 0 else 0.15): ok = False
                 if e < 0.05: ok = False
                 b = baskets[d]
-                nav20 = (1 + row.ret / 100) * (1 + e * r20[b].mean())
+                nav20 = (1 + row.ret / 100) * (1.0 if official else 1 + e * r20[b].mean())
                 if row.team in override: nav20 = 1 + override[row.team] / 100      # official 20 Nov return once the board is out
                 self.cfg.append(dict(team=row.team, d=d, basket=b, e=e, ok=ok, nav20=nav20, peak=max(row.peak, nav20),
                                      mdd=max(row.mdd, (max(row.peak, nav20) - nav20) / max(row.peak, nav20) * 100), rmse=rmse))
