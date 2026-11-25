@@ -135,7 +135,7 @@ class Moo_Manow(Strategy_template):
     # paths that end above zero and above the rivals: the team that trails needs variance, the one ahead needs calm.
     # Stage 1 (Monday): the four lowest-beta holdings are sold, each sale checked against the Expected-Payoff rule
     # at the price on the tape, and the proceeds plus the idle cash go into BET_NAME, the most volatile name of the
-    # index. Stage 2 (Wednesday): if the bet is still on and the previous close shows Total Return below the
+    # index. Stage 2 (Thursday): if the bet is still on and the previous close shows Total Return below the
     # stage's threshold, every other sellable holding follows. Lock: once a close shows Total Return >=
     # BET_LOCK_RETURN the bet is sold back to its hedge weight the next morning and nothing is bought again.
     # If stage 1 did not run on its day (this code reached main after Monday's cut-off), it runs on Tuesday instead.
@@ -145,7 +145,7 @@ class Moo_Manow(Strategy_template):
     BET_STAGES = (
         # (last close before the stage's trading day, run only if Total Return % is below this (None = always), holdings sold)
         ("2026-11-20", None, ("TISCO", "BBL", "KBANK", "SCB")),
-        ("2026-11-24", -0.5, ("TISCO", "BBL", "KBANK", "SCB", "ADVANC", "EGCO", "MINT", "GULF", "CPN")),
+        ("2026-11-25", -0.5, ("TISCO", "BBL", "KBANK", "SCB", "ADVANC", "EGCO", "MINT", "GULF", "CPN")),  # Thursday (moved from Wednesday on 25 Nov)
     )
     BET_RETRY = "2026-11-23"    # stage 1 runs after this close instead if the bet was not built on its own day
     BET_NAME = "DELTA"
