@@ -1,0 +1,67 @@
+# research/lock-rule/test_intraday_lock.py runs, 26 Nov 2026 (args: TAPE seedReturn lockLevel [cushion])
+# first run: 2026-09-16 -0.16 0.7
+
+## 2026-09-16 -0.16 99
+seed 2026-09-15 -> tape 2026-09-16: NAV 9,984,000 Return -0.16% cash 76,150 | DELTA 33700 sh @ 233.0 = 78.6% | lock 99.0 | RT cushion 20,000 (49 RT)
+2026-09-16: close NAV 9,966,750 Return -0.333% (seed -0.16%) cash 0.8% sells 75 RT 49 EP 408.2 realized RT P&L 20,000 (13s)
+  holdings (symbol, shares, % NAV): [('BH', 4000, 8.0), ('DELTA', 33700, 78.8), ('GULF', 14000, 8.5), ('PTT', 9500, 4.0)]
+  engine Total Return on DELTA's clock: max +1.689% at 10:55:38, min -0.670% at 16:15:20
+  transaction log columns: ['Order Number', 'owner', 'Type', 'Side', 'Symbol', 'Volume', 'Order Price', 'Market Price', 'Price', 'Placed', 'Timestamp']
+  error log: Timestamp | Error Message
+--------------------------------------------------------------------------------
+
+## 2026-09-16 -0.5 0.7
+seed 2026-09-15 -> tape 2026-09-16: NAV 9,950,000 Return -0.50% cash 94,850 | DELTA 33500 sh @ 233.0 = 78.4% | lock 0.7 | RT cushion 20,000 (49 RT)
+[Moo_Manow] INTRADAY LOCK: Total Return 0.785% >= 0.7% at EGCO 2026-09-16 14:14:00 -> selling DELTA back to its hedge weight
+2026-09-16: close NAV 9,983,711 Return -0.163% (seed -0.50%) cash 75.4% sells 104 RT 69 EP 219.4 realized RT P&L 15,137 (10s)
+  holdings (symbol, shares, % NAV): [('BH', 4000, 8.0), ('DELTA', 1800, 4.2), ('GULF', 13900, 8.4), ('PTT', 9500, 4.0)]
+  engine Total Return on DELTA's clock: max +0.565% at 09:57:50, min -0.480% at 09:57:01
+  transaction log columns: ['Order Number', 'owner', 'Type', 'Side', 'Symbol', 'Volume', 'Order Price', 'Market Price', 'Price', 'Placed', 'Timestamp']
+  DELTA sells: 29 fills, 31,700 shares, 10:02:12-10:02:12, VWAP fill 235.00
+  cost of the sale: slippage 31,700 + commission/VAT 12,514 = 44,214 THB = 0.444% of NAV
+  error log: Timestamp | Error Message
+--------------------------------------------------------------------------------
+
+## 2026-09-16 -0.5 99
+seed 2026-09-15 -> tape 2026-09-16: NAV 9,950,000 Return -0.50% cash 94,850 | DELTA 33500 sh @ 233.0 = 78.4% | lock 99.0 | RT cushion 20,000 (49 RT)
+2026-09-16: close NAV 9,932,825 Return -0.672% (seed -0.50%) cash 1.0% sells 75 RT 49 EP 408.2 realized RT P&L 20,000 (12s)
+  holdings (symbol, shares, % NAV): [('BH', 4000, 8.0), ('DELTA', 33500, 78.6), ('GULF', 13900, 8.4), ('PTT', 9500, 4.0)]
+  engine Total Return on DELTA's clock: max +1.338% at 10:55:38, min -1.007% at 16:15:20
+  transaction log columns: ['Order Number', 'owner', 'Type', 'Side', 'Symbol', 'Volume', 'Order Price', 'Market Price', 'Price', 'Placed', 'Timestamp']
+  error log: Timestamp | Error Message
+--------------------------------------------------------------------------------
+
+## 2026-09-28 -0.16 0.7
+seed 2026-09-25 -> tape 2026-09-28: NAV 9,984,000 Return -0.16% cash 76,075 | DELTA 29800 sh @ 263.0 = 78.5% | lock 0.7 | RT cushion 20,000 (49 RT)
+2026-09-28: close NAV 9,856,000 Return -1.440% (seed -0.16%) cash 0.8% sells 75 RT 49 EP 408.2 realized RT P&L 20,000 (9s)
+  holdings (symbol, shares, % NAV): [('BH', 4100, 8.2), ('DELTA', 29800, 78.3), ('GULF', 14100, 8.7), ('PTT', 9400, 4.1)]
+  engine Total Return on DELTA's clock: max -0.756% at 09:58:40, min -2.036% at 10:48:16
+  transaction log columns: ['Order Number', 'owner', 'Type', 'Side', 'Symbol', 'Volume', 'Order Price', 'Market Price', 'Price', 'Placed', 'Timestamp']
+  error log: Timestamp | Error Message
+--------------------------------------------------------------------------------
+
+## 2026-09-30 -0.16 0.7
+seed 2026-09-29 -> tape 2026-09-30: NAV 9,984,000 Return -0.16% cash 89,350 | DELTA 29900 sh @ 262.0 = 78.5% | lock 0.7 | RT cushion 20,000 (49 RT)
+[Moo_Manow] INTRADAY LOCK: Total Return 1.056% >= 0.7% at EGCO 2026-09-30 09:57:00 -> selling DELTA back to its hedge weight
+2026-09-30: close NAV 9,981,099 Return -0.189% (seed -0.16%) cash 75.6% sells 101 RT 68 EP 105.2 realized RT P&L 7,157 (14s)
+  holdings (symbol, shares, % NAV): [('BH', 4100, 7.9), ('DELTA', 1600, 4.1), ('GULF', 14200, 8.4), ('PTT', 9600, 3.9)]
+  engine Total Return on DELTA's clock: max +1.092% at 09:57:49, min -0.285% at 16:19:15
+  transaction log columns: ['Order Number', 'owner', 'Type', 'Side', 'Symbol', 'Volume', 'Order Price', 'Market Price', 'Price', 'Placed', 'Timestamp']
+  DELTA sells: 26 fills, 28,300 shares, 10:00:33-10:01:36, VWAP fill 264.00
+  cost of the sale: slippage 28,300 + commission/VAT 12,551 = 40,851 THB = 0.409% of NAV
+  error log: Timestamp | Error Message
+--------------------------------------------------------------------------------
+
+## 2026-09-30 -0.16 99
+seed 2026-09-29 -> tape 2026-09-30: NAV 9,984,000 Return -0.16% cash 89,350 | DELTA 29900 sh @ 262.0 = 78.5% | lock 99.0 | RT cushion 20,000 (49 RT)
+2026-09-30: close NAV 9,823,850 Return -1.762% (seed -0.16%) cash 0.9% sells 75 RT 49 EP 408.2 realized RT P&L 20,000 (17s)
+  holdings (symbol, shares, % NAV): [('BH', 4100, 8.1), ('DELTA', 29900, 78.5), ('GULF', 14200, 8.5), ('PTT', 9600, 4.0)]
+  engine Total Return on DELTA's clock: max +1.092% at 09:57:49, min -3.556% at 16:19:15
+  transaction log columns: ['Order Number', 'owner', 'Type', 'Side', 'Symbol', 'Volume', 'Order Price', 'Market Price', 'Price', 'Placed', 'Timestamp']
+  error log: Timestamp | Error Message
+--------------------------------------------------------------------------------
+
+## 2026-09-15 -0.16 -99 5000 (forced lock on a -7.5% DELTA day, small cushion: EP guard refuses the sale)
+DELTA sells: none; RT 49 -> 49, realized RT P&L 5,000 unchanged; error log empty
+
+## non-regression: run_ticks.py 2026-09-09..10 fresh 10M, origin/main vs patched: 143 vs 143 orders, identical (side, symbol, volume, price, time)
