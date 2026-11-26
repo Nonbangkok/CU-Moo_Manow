@@ -188,7 +188,8 @@ class Moo_Manow(Strategy_template):
     _px_hist = {}
     _guard = {"key": None, "sold": False, "checks": 0, "cushion": 0.0}
     # "res": symbol -> loss (THB, <= 0) reserved by a bet sale that is still being worked; "locked": the intraday lock fired today
-    _bet = {"res": {}, "locked": False}
+    # "seen": symbols whose first tick of the day has been marked
+    _bet = {"res": {}, "locked": False, "seen": set()}
 
     def __init__(self, handler):
         # The organizer's validator extracts the team name as a literal.
@@ -360,14 +361,14 @@ class Moo_Manow(Strategy_template):
             "rank": {s: rank.get(s) for s in held | targets},
             "ticks": ticks,
             "bet_live": bet_live, "bet_entry": bet_entry, "bet_exits": bet_exits, "bet_lock": bet_lock, "ret_prev": ret_prev,
-            "bet_watch": bet_watch,
+            "bet_watch": bet_watch, "held": frozenset(held),
         }
         self._plans.clear()
         self._plans[key] = plan
         Moo_Manow._last_px = {}
         Moo_Manow._px_hist = {}
         Moo_Manow._guard = {"key": key, "sold": False, "checks": 0, "cushion": rt_cushion}
-        Moo_Manow._bet = {"res": {}, "locked": False}
+        Moo_Manow._bet = {"res": {}, "locked": False, "seen": set()}
         print(f"[Moo_Manow] {key}: targets {sorted(targets)} hedge {sorted(hedge)} exits {sorted(plan['exits'])} "
               f"expo {exposure:.2f} dd_known {dd_known:.2f}% limit {limit:.2f}% used {used:.0%} "
               f"days_done {days_done} need_avg {need_avg:.2f} rt_cushion {rt_cushion:.0f} frozen {sorted(frozen)} "
@@ -381,7 +382,7 @@ class Moo_Manow(Strategy_template):
                 "max_nav": 0.0, "dd_known": 0.0, "bench": [], "bench_mdd": 0.0, "limit": 0.0, "used": 0.0,
                 "days_done": 0, "need_avg": 0.0, "prev_close": {}, "idx_prev": None, "rank": {},
                 "bet_live": False, "bet_entry": False, "bet_exits": set(), "bet_lock": False, "ret_prev": 0.0,
-                "bet_watch": False}
+                "bet_watch": False, "held": frozenset()}
 
     def _net_sell(self, price, ticks=None):
         """Cash per share a market sell gets at `price`: one price step below the last price (the
@@ -545,12 +546,18 @@ class Moo_Manow(Strategy_template):
                 hist[0].append(clock); hist[1].append(price)
         plan = self.plan
         if plan["bet_watch"] and not Moo_Manow._bet["locked"]:
-            # Checked on every call, whichever symbol it is for: the engine re-marks the NAV after every tick.
-            ret_now = self.handler.get_roi()
-            if ret_now >= self.BET_INTRADAY_LOCK:
-                Moo_Manow._bet["locked"] = True
-                print(f"[Moo_Manow] INTRADAY LOCK: Total Return {ret_now:.3f}% >= {self.BET_INTRADAY_LOCK}% "
-                      f"at {symbol} {bar['Timestamp']} -> selling {self.BET_NAME} back to its hedge weight")
+            # Checked on every call, whichever symbol it is for: the engine re-marks the NAV after every tick. Not
+            # before the holdings' opening prints have been marked (the engine marks a tick after its on_data call):
+            # until then the NAV is still Thursday's close, and a lock on it would sell after a gap down. (A holding
+            # with no print at all is not waited for past 10:01.)
+            seen = Moo_Manow._bet["seen"]
+            if self.BET_NAME in seen and (plan["held"] <= seen or clock >= "10:01"):
+                ret_now = self.handler.get_roi()
+                if ret_now >= self.BET_INTRADAY_LOCK:
+                    Moo_Manow._bet["locked"] = True
+                    print(f"[Moo_Manow] INTRADAY LOCK: Total Return {ret_now:.3f}% >= {self.BET_INTRADAY_LOCK}% "
+                          f"at {symbol} {bar['Timestamp']} -> selling {self.BET_NAME} back to its hedge weight")
+            seen.add(symbol)
         is_target = symbol in plan["targets"]
         if not is_target and symbol not in plan["exits"]:
             return
