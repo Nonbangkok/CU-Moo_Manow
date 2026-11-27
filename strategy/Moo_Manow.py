@@ -157,6 +157,12 @@ class Moo_Manow(Strategy_template):
     # goes through the same Expected-Payoff check and side-timed orders as the morning lock; nothing is bought after it.
     BET_INTRADAY_LOCK = 0.7
     BET_INTRADAY_AFTER = "2026-11-26"
+    # All-in (contingency, Friday only = the BET_INTRADAY_AFTER watch day; () = off): each BET_ALLIN holding is cut from
+    # its OLDEST FIFO lot only, down to 100 shares left in that lot, so no lot is ever closed and the Round-Trip count and
+    # Expected Payoff do not move (that is the only case in which these sales skip the EP check); the cash goes into
+    # BET_NAME up to BET_ALLIN_MAX_WEIGHT of NAV through the stage buy path. The intraday lock still sells BET_NAME back.
+    BET_ALLIN = ("BH", "GULF", "PTT")
+    BET_ALLIN_MAX_WEIGHT = 0.985
     BET_MAX_WEIGHT = 0.90       # the bet is never built beyond this fraction of NAV
     BET_CASH_RESERVE = 0.003    # fraction of NAV left in cash
     BET_EP_MARGIN = 3000.0      # THB of realized Round-Trip P&L kept in hand through the bet's sales
@@ -430,7 +436,8 @@ class Moo_Manow(Strategy_template):
             return
         if clock < self.BUY_FROM:
             return
-        cap = int(plan["nav"] * self.BET_MAX_WEIGHT / price) // self.LOT * self.LOT
+        max_w = self.BET_ALLIN_MAX_WEIGHT if (plan["bet_watch"] and self.BET_ALLIN) else self.BET_MAX_WEIGHT
+        cap = int(plan["nav"] * max_w / price) // self.LOT * self.LOT
         free = self.handler.get_cash_balance() - plan["nav"] * self.BET_CASH_RESERVE
         volume = min(cap - held, int(free / (price * 1.01)) // self.LOT * self.LOT)
         if volume >= self.LOT:
@@ -625,8 +632,19 @@ class Moo_Manow(Strategy_template):
                 Moo_Manow._bet["res"].pop(symbol, None)  # sold: the engine's realized P&L carries its loss from here
             return
 
-        if symbol == self.BET_NAME and (plan["bet_entry"] or plan["bet_lock"] or Moo_Manow._bet["locked"]):
+        if symbol == self.BET_NAME and (plan["bet_entry"] or plan["bet_lock"] or Moo_Manow._bet["locked"]
+                                        or (plan["bet_watch"] and self.BET_ALLIN)):
             self._trade_bet(symbol, price, clock, plan, lots, held)
+            return
+
+        if plan["bet_watch"] and symbol in self.BET_ALLIN:
+            # All-in cut: sell only out of the oldest lot (the engine sells FIFO by buy time) and leave 100 shares in it.
+            if lots:
+                oldest = min(lots, key=lambda lot: lot.buy_time)
+                volume = (oldest.get_actual_vol() - self.LOT) // self.LOT * self.LOT
+                # the no-lot-closed condition that lets this sale skip the EP check; checked, not assumed
+                if volume >= self.LOT and oldest.get_actual_vol() - volume >= self.LOT:
+                    self._send(volume, "Sell", symbol, clock)
             return
 
         if self.target_volume is None:
