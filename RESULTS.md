@@ -1,28 +1,10 @@
 # Results - Moo_Manow
 
-## Latest result (as of 2026-11-27)
+## No result for 2026-12-17 yet
 
-| Metric | Value |
-|---|---|
-| Portfolio Total Return | 1.0035211413 |
-| Portfolio Maximum Drawdown (%) | 6.64 |
-| Excess Return | 5.2115 |
-| Calmar Ratio | 0.15107433038026666 |
-| Total Round-Trip | 67 |
-| Win Rate | 73.1 |
-| Expected Payoff | 292.3 |
-| Average Portfolio Exposure | 0.8663 |
-| Benchmark Return | -4.208 |
-| Benchmark Maximum Drawdown | 5.8261 |
+## Current holdings (as of 2026-12-17)
 
-## Current holdings (as of 2026-11-27)
-
-| Symbol | Actual Volume | Average Cost | Market Price | Market Value | Unrealized P&L | Unrealized % | Realized P&L |
-|---|---|---|---|---|---|---|---|
-| BH | 100 | 196.3293 | 183.5 | 18350.0 | -1282.93 | -6.534582459164271 | -75709.01 |
-| GULF | 9600 | 61.31115833333332 | 57.75 | 554400.0 | -34187.119999999995 | -5.808336410759379 | -18848.11 |
-| DELTA | 50900 | 174.59339724950883 | 179.0 | 9111100.0 | 224296.08000000005 | 2.5239229088335735 | 0.0 |
-| PTT | 10200 | 38.82491568627451 | 37.6 | 383520.0 | -12494.140000000001 | -3.154973203734594 | -1006.55 |
+_No open positions (fully in cash) at end of this day._
 
 ## History
 
